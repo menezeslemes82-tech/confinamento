@@ -195,7 +195,7 @@ body.adm #view{padding-bottom:40px}
 <div id="login" class="login hidden"><div class="box"><img data-wide class="wide" alt="Confina Pro"><h1 class="hid">Confina Pro</h1><p class="sub" id="lg-sub">Gestão de trato e confinamento</p>
 <div class="seg"><button type="button" id="tab-in" class="on" data-act="loginMode" data-m="in">Entrar</button><button type="button" id="tab-reg" data-act="loginMode" data-m="reg">Novo cadastro</button></div>
 <form data-form="login" novalidate>
-<div id="lg-reg" class="hid"><label for="lg-fz">Nome da fazenda (obrigatório)</label><input id="lg-fz" type="text" autocomplete="organization">
+<div id="lg-reg" class="hid"><label for="lg-tp">Você é…</label><select id="lg-tp"><option value="proprietario">Proprietário(a) da fazenda</option><option value="veterinario">Veterinário(a)</option></select><label for="lg-fz">Nome da fazenda (obrigatório)</label><input id="lg-fz" type="text" autocomplete="organization">
 <label for="lg-nm">Seu nome (obrigatório)</label><input id="lg-nm" type="text" autocomplete="name">
 <label for="lg-wa">WhatsApp (opcional)</label><input id="lg-wa" type="tel" autocomplete="tel"></div>
 <label for="lg-e">E-mail (obrigatório)</label><input id="lg-e" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required>
@@ -888,7 +888,7 @@ VIEWS.admin=()=>{
     h+='<div class="linha">'+tt+' ('+L.length+')</div><div class="card contas">'+L.map(c=>{
       const wa=String(c.whats||'').replace(/\D/g,'');
       const dono=c.fazendaId?ADM.contas.find(x=>x.id===c.fazendaId):null;
-      return '<div class="row" data-s="'+esc(((c.fazenda||'')+' '+(c.nome||'')+' '+(c.email||'')).toLowerCase())+'"><div class="g"><b>'+esc(c.fazenda||'(sem nome)')+'</b> <span class="b '+(c.papel==='veterinario'?'warn':'mut')+'">'+(c.papel==='veterinario'?'Veterinário':'Usuário')+'</span>'+(dono?'<span style="display:block;font-size:12px">Fazenda: '+esc(dono.fazenda||dono.email||'')+'</span>':'')+'<span>'+esc(c.nome||'')+(c.nome?' · ':'')+esc(c.email||'')+(c.whats?' · '+esc(c.whats):'')+'</span><span style="display:block;font-size:12px">Cadastro em '+dt(c.criadoEm)+(c.decididoEm?' · decisão em '+dt(c.decididoEm):'')+'</span>'+(c.ultimoAcesso?'<span style="display:block;font-size:12px">Último acesso '+dh(c.ultimoAcesso)+(c.versao?' · '+esc(c.versao):'')+(Object.values(c.chamados||{}).filter(x=>x.status!=='resolvido').length?' · <b style="color:var(--red)">'+Object.values(c.chamados||{}).filter(x=>x.status!=='resolvido').length+' chamado(s) aberto(s)</b>':'')+'</span>':'')
+      return '<div class="row" data-s="'+esc(((c.fazenda||'')+' '+(c.nome||'')+' '+(c.email||'')).toLowerCase())+'"><div class="g"><b>'+esc(c.fazenda||'(sem nome)')+'</b> <span class="b '+(c.papel==='veterinario'?'warn':'mut')+'">'+(c.papel==='veterinario'?'Veterinário':'Usuário')+'</span>'+(c.tipoCadastro?'<span style="display:block;font-size:12px">Cadastrou-se como: <b>'+(c.tipoCadastro==='veterinario'?'veterinário':'proprietário')+'</b></span>':'')+(dono?'<span style="display:block;font-size:12px">Fazenda: '+esc(dono.fazenda||dono.email||'')+'</span>':'')+'<span>'+esc(c.nome||'')+(c.nome?' · ':'')+esc(c.email||'')+(c.whats?' · '+esc(c.whats):'')+'</span><span style="display:block;font-size:12px">Cadastro em '+dt(c.criadoEm)+(c.decididoEm?' · decisão em '+dt(c.decididoEm):'')+'</span>'+(c.ultimoAcesso?'<span style="display:block;font-size:12px">Último acesso '+dh(c.ultimoAcesso)+(c.versao?' · '+esc(c.versao):'')+(Object.values(c.chamados||{}).filter(x=>x.status!=='resolvido').length?' · <b style="color:var(--red)">'+Object.values(c.chamados||{}).filter(x=>x.status!=='resolvido').length+' chamado(s) aberto(s)</b>':'')+'</span>':'')
       +'<div class="acts">'+(st!=='liberado'?'<button class="btn sm" data-act="admSet" data-id="'+esc(c.id)+'" data-st="liberado">Liberar acesso</button>':'')
       +(st!=='bloqueado'?'<button class="btn sm sec" data-act="admSet" data-id="'+esc(c.id)+'" data-st="bloqueado">'+(st==='pendente'?'Recusar':'Bloquear')+'</button>':'')
       +(st==='liberado'?'<button class="btn sm" data-act="admAbrir" data-fid="'+esc(c.fazendaId||c.id)+'">Abrir fazenda</button><button class="btn sm sec" data-act="admPapel" data-id="'+esc(c.id)+'" data-p="'+(c.papel==='veterinario'?'usuario':'veterinario')+'">'+(c.papel==='veterinario'?'Tornar usuário':'Tornar veterinário')+'</button><button class="btn sm sec" data-act="admVinc" data-id="'+esc(c.id)+'">Vincular à fazenda</button>':'')
@@ -1447,7 +1447,7 @@ const ACT={
   },
   admSet:async(d)=>{
     if(!isSuper())return;
-    try{await FS.setDoc(FS.doc(DB,'contas/'+d.id),{status:d.st,decididoEm:new Date().toISOString(),decididoPor:FB.user.email},{merge:true});toast(d.st==='liberado'?'Acesso liberado':'Acesso '+(d.st==='bloqueado'?'bloqueado':'atualizado'))}catch(e){toast(msgFS(e))}
+    try{await (()=>{const c0=ADM.contas.find(x=>x.id===d.id)||{},o={status:d.st,decididoEm:new Date().toISOString(),decididoPor:FB.user.email};if(d.st==='liberado'&&c0.tipoCadastro==='veterinario'&&!c0.papel)o.papel='veterinario';return FS.setDoc(FS.doc(DB,'contas/'+d.id),o,{merge:true})})();toast(d.st==='liberado'?'Acesso liberado':'Acesso '+(d.st==='bloqueado'?'bloqueado':'atualizado'))}catch(e){toast(msgFS(e))}
   },
   demoSelf:()=>{
     if(S.animais.length||S.lotes.length)return toast('A fazenda já tem dados');
@@ -4035,7 +4035,7 @@ async function authDo(kind){
   if(!e)return void(er.textContent='Informe o e-mail — é com ele que você entra.');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return void(er.textContent='E-mail inválido.');
   if(pw.length<6)return void(er.textContent='A senha precisa ter pelo menos 6 caracteres.');
-  const reg=kind==='reg',fz=$('#lg-fz').value.trim(),nm=$('#lg-nm').value.trim(),wa=$('#lg-wa').value.trim();
+  const reg=kind==='reg',tp=$('#lg-tp').value==='veterinario'?'veterinario':'proprietario',fz=$('#lg-fz').value.trim(),nm=$('#lg-nm').value.trim(),wa=$('#lg-wa').value.trim();
   if(reg&&!fz){er.textContent='Informe o nome da fazenda.';return}
   if(reg&&!nm){er.textContent='Informe o seu nome.';return}
   const btn=$('#lg-go');btn.disabled=true;
@@ -4044,7 +4044,7 @@ async function authDo(kind){
     else{
       SIGNUP=true;
       const cred=await AUTH.create(e,pw);
-      await FS.setDoc(FS.doc(DB,'contas/'+cred.user.uid),{email:e.toLowerCase(),fazenda:fz,nome:nm,whats:wa,status:'pendente',criadoEm:new Date().toISOString()});
+      await FS.setDoc(FS.doc(DB,'contas/'+cred.user.uid),{email:e.toLowerCase(),fazenda:fz,nome:nm,whats:wa,tipoCadastro:tp,status:'pendente',criadoEm:new Date().toISOString()});
       SIGNUP=false;
     }
   }catch(x){SIGNUP=false;er.textContent=x&&x.code&&x.code.startsWith('auth/')?msgAuth(x):msgFS(x)}
@@ -4052,7 +4052,7 @@ async function authDo(kind){
 }
 async function contaCreate(){
   const fz=$('#ct-fz').value.trim(),nm=$('#ct-nm').value.trim();if(!fz)return toast('Informe o nome da fazenda');if(!nm)return toast('Informe o seu nome');
-  try{await FS.setDoc(FS.doc(DB,'contas/'+FB.user.uid),{email:(FB.user.email||'').toLowerCase(),fazenda:fz,nome:$('#ct-nm').value.trim(),whats:$('#ct-wa').value.trim(),status:'pendente',criadoEm:new Date().toISOString()})}catch(e){toast(msgFS(e))}
+  try{await FS.setDoc(FS.doc(DB,'contas/'+FB.user.uid),{email:(FB.user.email||'').toLowerCase(),fazenda:fz,nome:$('#ct-nm').value.trim(),whats:$('#ct-wa').value.trim(),tipoCadastro:$('#ct-tp').value==='veterinario'?'veterinario':'proprietario',status:'pendente',criadoEm:new Date().toISOString()})}catch(e){toast(msgFS(e))}
 }
 function clearUI(){S=null;BT=null;FD=null;closeModal();$('#view').innerHTML='';$('#top').innerHTML='';$('#tabs').innerHTML='';$('#side').innerHTML=''}
 function showGate(c){
@@ -4061,7 +4061,7 @@ function showGate(c){
   const out='<button type="button" class="btn line block" style="margin-top:14px" data-act="logout">Sair</button>';
   let h;
   if(!c&&SIGNUP)h=ic('⏳')+'<h1>Enviando cadastro…</h1>';
-  else if(!c)h='<h1>Complete seu cadastro</h1><p class="sub">Conta: <b>'+esc(FB.user.email||'')+'</b><br>Informe sua fazenda para pedir o acesso.</p><form data-form="conta"><label for="ct-fz">Nome da fazenda (obrigatório)</label><input id="ct-fz" type="text"><label for="ct-nm">Seu nome (obrigatório)</label><input id="ct-nm" type="text"><label for="ct-wa">WhatsApp (opcional)</label><input id="ct-wa" type="tel"><button class="btn block" style="margin-top:14px">Enviar cadastro</button></form><button type="button" class="btn line block" style="margin-top:10px" data-act="logout">Entrar com outra conta</button>';
+  else if(!c)h='<h1>Complete seu cadastro</h1><p class="sub">Conta: <b>'+esc(FB.user.email||'')+'</b><br>Informe sua fazenda para pedir o acesso.</p><form data-form="conta"><label for="ct-tp">Você é…</label><select id="ct-tp"><option value="proprietario">Proprietário(a) da fazenda</option><option value="veterinario">Veterinário(a)</option></select><label for="ct-fz">Nome da fazenda (obrigatório)</label><input id="ct-fz" type="text"><label for="ct-nm">Seu nome (obrigatório)</label><input id="ct-nm" type="text"><label for="ct-wa">WhatsApp (opcional)</label><input id="ct-wa" type="tel"><button class="btn block" style="margin-top:14px">Enviar cadastro</button></form><button type="button" class="btn line block" style="margin-top:10px" data-act="logout">Entrar com outra conta</button>';
   else if(c.status==='bloqueado')h=ic('⛔')+'<h1>Acesso bloqueado</h1><p class="sub">O acesso desta conta está suspenso. Fale com o administrador.</p>'+out;
   else h=ic('⏳')+'<h1>Cadastro recebido</h1><p class="sub"><b>'+esc(c.fazenda||'')+'</b><br>'+esc(c.email||'')+'</p><p class="sub" style="margin-top:12px">Aguarde a liberação do administrador. Esta tela muda sozinha quando o acesso for aprovado.</p>'+out;
   box.innerHTML=h;$('#gate').classList.remove('hidden');
