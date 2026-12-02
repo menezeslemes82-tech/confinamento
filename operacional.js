@@ -1,5 +1,5 @@
-/* ===== Custo operacional (centro de custo) — módulo separado do Confina Pro =====
-   Se este arquivo não carregar, o Confina Pro continua funcionando como antes (o R$/cab·dia manual segue valendo).
+/* ===== Custo operacional (centro de custo) — módulo separado do AIMEX Confinamento =====
+   Se este arquivo não carregar, o AIMEX Confinamento continua funcionando como antes (o R$/cab·dia manual segue valendo).
    Dados: cada item é um documento em  u/{uid}/cfg/op_xxxx  (tipos: cat, maq, lan, dc, da, sp, sc, ss). */
 (function () {
   'use strict';
