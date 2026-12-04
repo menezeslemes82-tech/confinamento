@@ -624,13 +624,14 @@ const IC={
  config:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
  mais:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'
 };
+IC.cocho=IC.batida;
 const ico=n=>'<svg class="ic" viewBox="0 0 24 24">'+IC[n]+'</svg>';
-const NAV=[['painel','Painel'],['areas','Pastos e baias'],['lotes','Lotes'],['animais','Animais'],['manejo','Manejo'],['sanidade','Sanidade'],['nutricao','Nutrição'],['custos','Custo de lote'],['analise','Análise de animais'],['sim','Simulações'],['cobranca','Cobrança por dono'],['venda','Venda'],['config','Ajustes']];
+const NAV=[['painel','Painel'],['areas','Pastos e baias'],['lotes','Lotes'],['animais','Animais'],['manejo','Manejo'],['sanidade','Sanidade'],['nutricao','Nutrição'],['cocho','Leitura de cocho'],['custos','Custo de lote'],['analise','Análise de animais'],['sim','Simulações'],['cobranca','Cobrança por dono'],['venda','Venda'],['config','Ajustes']];
 const NUT=[['insumos','Insumos'],['compras','Compras'],['formulas','Formulações'],['batida','Batida'],['hist','Fornecimento']];
 const nutBar=()=>'<div class="nutbar">'+NUT.map(([id,t])=>'<a href="#'+id+'" class="'+(view===id?'on':'')+'">'+t+'</a>').join('')+'</div>';
 const TABS=[['painel','Painel'],['lotes','Lotes'],['manejo','Manejo'],['nutricao','Nutrição'],['mais','Mais']];
-const MAIS=['vetinfo','bloqueios','animais','venda','analise','sim','custos','cobranca','sanidade','areas','config'];
-const TITULOS={admin:'Administração',painel:'Painel',lotes:'Lotes',animais:'Animais',manejo:'Manejo',venda:'Venda',analise:'Análise de animais',sim:'Simulação',custos:'Custos do lote',cobranca:'Cobrança por proprietário',sanidade:'Sanidade',batida:'Batida',hist:'Histórico de fornecimento',formulas:'Formulações',insumos:'Lista de insumos',compras:'Compra de insumos',areas:'Pastos e baias',config:'Ajustes',mais:'Mais',nutricao:'Nutrição'};
+const MAIS=['cocho','vetinfo','bloqueios','animais','venda','analise','sim','custos','cobranca','sanidade','areas','config'];
+const TITULOS={admin:'Administração',painel:'Painel',lotes:'Lotes',animais:'Animais',manejo:'Manejo',venda:'Venda',analise:'Análise de animais',sim:'Simulação',custos:'Custos do lote',cobranca:'Cobrança por proprietário',sanidade:'Sanidade',batida:'Batida',hist:'Histórico de fornecimento',formulas:'Formulações',insumos:'Lista de insumos',compras:'Compra de insumos',areas:'Pastos e baias',config:'Ajustes',mais:'Mais',nutricao:'Nutrição',cocho:'Leitura de cocho'};
 let view='painel',deferredInstall=null,BT=null,FD=null,fHist='',fHistF='',fAn='',fSel=false;
 
 const pend=()=>ADM.contas.filter(c=>c.status==='pendente').length;
@@ -908,7 +909,7 @@ VIEWS.admin=()=>{
 };
 
 VIEWS.nutricao=()=>'<div class="card">'+[['insumos','Insumos','Lista de matérias-primas e preços'],['compras','Compras','Entradas de insumos'],['formulas','Formulações','Receitas, custo e nutrientes'],['batida','Batida','Fabricar a ração e lançar o fornecimento'],['hist','Fornecimento','O que foi dado em cada pasto']].map(([id,t,x])=>'<a class="row" href="#'+id+'"><div class="g"><b>'+t+'</b><span>'+x+'</span></div>'+ico(id==='hist'?'insumos':id)+'</a>').join('')+'</div>';
-VIEWS.mais=()=>'<div class="card">'+([]).concat([['animais','Animais','Cadastro individual por brinco'],['venda','Venda','Pesagem no curral e frigorífico'],['analise','Análise de animais','Custo, ganho e ficha de qualquer animal'],['sim','Simulação','Projete fases, custo, @ produzida e resultado'],['custos','Custos do lote','Ração rateada pelo peso do animal'],['cobranca','Cobrança por proprietário','Nutrição de cada dono, por ingrediente'],['sanidade','Sanidade','Vacinas e tratamentos, por lote ou animal'],['nutricao','Nutrição','Insumos, compras, formulações, batida e fornecimento'],['areas','Pastos e baias','Áreas cadastradas'],['config','Ajustes','Listas, conta e instalação']]).concat(isVet()?[['bloqueios','Bloqueios','O que o usuário não pode alterar'],['painel','Visão do proprietário','Painel como o usuário vê']]:[['vetinfo','Recomendações veterinárias','Lembretes, protocolo e visitas']]).map(([id,t,s])=>'<a class="row" href="#'+id+'"><div class="g"><b>'+t+'</b><span>'+s+'</span></div>'+ico(id)+'</a>').join('')+'</div>';
+VIEWS.mais=()=>'<div class="card">'+([]).concat([['animais','Animais','Cadastro individual por brinco'],['venda','Venda','Pesagem no curral e frigorífico'],['analise','Análise de animais','Custo, ganho e ficha de qualquer animal'],['sim','Simulação','Projete fases, custo, @ produzida e resultado'],['custos','Custos do lote','Ração rateada pelo peso do animal'],['cobranca','Cobrança por proprietário','Nutrição de cada dono, por ingrediente'],['sanidade','Sanidade','Vacinas e tratamentos, por lote ou animal'],['cocho','Leitura de cocho','Nota 1 a 3 e ajuste do trato'],['nutricao','Nutrição','Insumos, compras, formulações, batida e fornecimento'],['areas','Pastos e baias','Áreas cadastradas'],['config','Ajustes','Listas, conta e instalação']]).concat(isVet()?[['bloqueios','Bloqueios','O que o usuário não pode alterar'],['painel','Visão do proprietário','Painel como o usuário vê']]:[['vetinfo','Recomendações veterinárias','Lembretes, protocolo e visitas']]).map(([id,t,s])=>'<a class="row" href="#'+id+'"><div class="g"><b>'+t+'</b><span>'+s+'</span></div>'+ico(id)+'</a>').join('')+'</div>';
 
 VIEWS.config=()=>{
   const L=S.cfg.listas,ad=isOwner(),ta=(k,t)=>'<label>'+t+' (um por linha)</label><textarea id="ls-'+k+'" rows="6" '+(ad?'':'disabled')+'>'+esc((L[k]||[]).join('\n'))+'</textarea>';
@@ -1024,7 +1025,7 @@ function mLote(id){
    +'<div class="cfgrow">'+fld('lt-i','Data início',l.inicio,{type:'date'})+fld('lt-cs','Consumo (% PV)',l.cons)+'</div>'
    +'<div class="cfgrow">'+fld('lt-di','Dias',l.dias)+fld('lt-g','GMD (kg/dia)',l.gmd)+'</div>'+fld('lt-cap','Capacidade do cocho (kg) — para estimar o próximo trato',l.cap)+selF('lt-pr','Peso de entrada do lote vem de',[['lote','Pesagem na data de início do lote (recomendado)'],['fazenda','Peso de entrada na fazenda']],l.pesoRef||'lote')
    +(id?'<button type="button" class="btn sec block" data-act="alocar" data-id="'+id+'" style="margin:6px 0">Animais do lote ('+animaisDoLote(id).length+')</button>'
-   +(animaisDoLote(id).length&&S.lotes.some(x=>x.id!==id&&!x.fimReal)?'<div class="card" style="margin:8px 0"><b>Transferir todos os animais</b><p class="note" style="margin:4px 0 8px">Passa os '+animaisDoLote(id).length+' animais deste lote para outro, de uma vez, sem fazer manejo individual. O histórico de cada animal registra a troca na data escolhida.</p>'+(()=>{const sl=transfSaldo(id);return sl>=1?selF('lt-rc','Ração que sobrou no cocho de '+esc((area(l.areaId)||{}).nome||'')+' (~'+fmt(sl)+' kg)',[['levar','Levar junto: vai para o cocho do pasto de destino'],['zerar','Zerar: acabou, cobrar dos animais deste lote'],['manter','Deixar como está']],'','Selecione…'):''})()+'<div class="cfgrow">'+selF('lt-tl','Para o lote',S.lotes.filter(x=>x.id!==id&&!x.fimReal).map(x=>[x.id,x.nome+(area(x.areaId)?' · '+area(x.areaId).nome:'')]),'','Selecione…')+fld('lt-td','Data da troca',hoje(),{type:'date'})+'</div><button type="button" class="btn block" data-act="lotTransf" data-id="'+id+'">Transferir todos</button></div>':''):'<p class="note">Depois de salvar, você escolhe os animais deste lote. Quantidade, peso médio de entrada e categoria vêm dos animais.</p>')
+   +(animaisDoLote(id).length&&S.lotes.some(x=>x.id!==id&&!x.fimReal)?'<div class="card" style="margin:8px 0"><b>Transferir todos os animais</b><p class="note" style="margin:4px 0 8px">Passa os '+animaisDoLote(id).length+' animais deste lote para outro, de uma vez, sem fazer manejo individual. O histórico de cada animal registra a troca na data escolhida.</p>'+(()=>{const sl=transfSaldo(id);return sl>=1?selF('lt-rc','Ração que sobrou no cocho de '+esc((area(l.areaId)||{}).nome||'')+' (~'+fmt(sl)+' kg)',[['levar','Levar junto: vai para o cocho do pasto de destino'],['zerar','Zerar: acabou, cobrar dos animais deste lote'],['manter','Deixar como está']],'','Selecione…'):''})()+'<div class="cfgrow">'+selF('lt-tl','Para o lote',S.lotes.filter(x=>x.id!==id&&!x.fimReal).map(x=>[x.id,x.nome+(area(x.areaId)?' · '+area(x.areaId).nome:'')]),'','Selecione…')+fld('lt-td','Data da troca',hoje(),{type:'date'})+'</div><button type="button" class="btn block" data-act="lotTransf" data-id="'+id+'">Transferir todos</button></div>':'')+'<div class="card" style="margin:8px 0"><b>Transferir animal individual</b><p class="note" style="margin:4px 0 8px">Digite o número do brinco: o animal é encontrado na hora. Depois escolha o lote de destino.</p><label for="lt-ib">Número do brinco</label><input id="lt-ib" type="text" inputmode="text" autocomplete="off" placeholder="Brinco + Enter"><div id="lt-ia" style="margin:8px 0;min-height:20px"></div><div class="cfgrow">'+selF('lt-il','Para o lote',S.lotes.filter(x=>!x.fimReal).map(x=>[x.id,x.nome+(area(x.areaId)?' · '+area(x.areaId).nome:'')]),id,'Selecione…')+fld('lt-id','Data da troca',hoje(),{type:'date'})+'</div><button type="button" class="btn block" data-act="lotTransfInd" data-id="'+id+'">Transferir animal</button></div>':'<p class="note">Depois de salvar, você escolhe os animais deste lote. Quantidade, peso médio de entrada e categoria vêm dos animais.</p>')
    +(id?'<div id="lt-calc">'+lotePanel(l)+'</div>':'<div id="lt-calc"></div>')
    +(id?(l.fimReal?'<div class="card" style="margin:10px 0"><b>Lote finalizado em '+fmtData(l.fimReal)+'</b><p class="note" style="margin:4px 0 8px">O que sobrou do último trato do pasto foi cobrado dos animais que estavam nele. Se finalizou por engano, reabra.</p><button type="button" class="btn line block" data-act="lotReabrir" data-id="'+id+'">Reabrir lote</button></div>'
      :'<div class="card" style="margin:10px 0"><b>Finalizar lote</b><p class="note" style="margin:4px 0 8px">Use quando os animais já saíram (vendidos ou apartados em outros lotes). O que ainda sobrava do último trato desse pasto, que não tem próximo trato para fechar, é cobrado dos animais que estavam nele, pelo consumo. Só fecha quando todos os lotes do pasto estiverem finalizados.</p>'+fld('lt-fim','Data da finalização',hoje(),{type:'date'})+'<button type="button" class="btn sec block" data-act="lotFin" data-id="'+id+'" style="margin-top:6px">Finalizar lote</button></div>'):'')
@@ -1352,6 +1353,15 @@ const ACT={
     }
     save();closeModal();render(false);toast(n+' animais transferidos de '+o.nome+' para '+dest.nome+' em '+fmtData(dt)+ex);
   },
+  lotTransfInd:d=>{
+    const a=ltIndAnimal(),tid=$('#lt-il')?$('#lt-il').value:'',dt=$('#lt-id')?$('#lt-id').value:'',dest=byId(S.lotes,tid);
+    if(!a)return toast('Digite o número do brinco e confirme o animal');if(!dest)return toast('Escolha o lote de destino');if(!dt)return toast('Informe a data');if(dt>hoje())return toast('A data não pode ser no futuro');
+    if((a.loteId||'')===dest.id&&dt>=hoje())return toast('O animal já está nesse lote');
+    const de=byId(S.lotes,a.loteId);
+    if(!moverAnimal(a,dest.id,dt,dt<hoje()))return toast('Nada a alterar: o animal já está nesse lote');
+    save();closeModal();render(false);toast('Brinco '+a.brinco+': '+(de?de.nome:'sem lote')+' → '+dest.nome+' em '+fmtData(dt));
+  },
+  ltIndPick:d=>{$('#lt-ib').value=d.b;ltIndShow()},
   lotFin:d=>{const l=byId(S.lotes,d.id),f=$('#lt-fim')?$('#lt-fim').value:hoje();if(!l)return;if(!f)return toast('Informe a data');
     l.fimReal=f;save();closeModal();render(false);
     const ar=S.lotes.filter(x=>x.areaId===l.areaId&&!x.fimReal);
@@ -1700,6 +1710,11 @@ function loteRaw(a,d){
   if(!a.mov||!a.mov.length)return a.loteId||'';
   let r='';for(const m of a.mov){if(m.d<=d)r=m.loteId;else break}return r;
 }
+function ltIndAnimal(){const q=($('#lt-ib')?$('#lt-ib').value:'').trim().toLowerCase();if(!q)return null;const A=S.animais.filter(a=>String(a.brinco).toLowerCase()===q);return A.length===1?A[0]:null}
+function ltIndShow(){const box=$('#lt-ia');if(!box)return;const q=($('#lt-ib').value||'').trim().toLowerCase();if(!q){box.innerHTML='';return}
+  const a=ltIndAnimal();if(a){const l=byId(S.lotes,a.loteId),u=ultimoPeso(a);box.innerHTML='<div style="background:#fff8e8;border-left:5px solid var(--amber);border-radius:10px;padding:8px 12px"><b style="font-size:17px">'+esc(a.brinco)+'</b> <span class="mut">'+esc(a.cat||'')+'</span><br>Lote atual: <b>'+esc(l?l.nome:'sem lote')+'</b>'+(u?' · último peso <b>'+fmt(u.kg,1)+' kg</b>':'')+'</div>';return}
+  const P=S.animais.filter(a=>String(a.brinco).toLowerCase().includes(q)).slice(0,6);
+  box.innerHTML=P.length?P.map(a=>'<button type="button" class="chip" data-act="ltIndPick" data-b="'+esc(a.brinco)+'">'+esc(a.brinco)+'</button>').join(' '):'<span class="mut">Nenhum animal com esse número</span>'}
 function moverAnimal(a,loteId,data,datado){
   loteId=loteId||'';
   if(!datado){
@@ -2376,6 +2391,7 @@ Object.assign(ACT,{
 document.addEventListener('input',e=>{
   const id=e.target.id||'';
   if(id==='mj-b'){mjSug()}
+  else if(id==='lt-ib')ltIndShow();
   else if(id==='mj-k')mjGcalc();
 });
 document.addEventListener('change',e=>{
@@ -2385,6 +2401,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{
   const id=e.target.id||'';
   if(e.key!=='Enter')return;
+  if(id==='lt-ib'){e.preventDefault();ltIndShow();return}
   if(id==='mj-b'){e.preventDefault();const q=e.target.value.trim().toLowerCase();if(!q)return;
     const A=S.animais.filter(a=>String(a.brinco).toLowerCase()===q);
     const P=A.length?A:S.animais.filter(a=>String(a.brinco).toLowerCase().includes(q));
@@ -3992,6 +4009,7 @@ function docsOf(){
   m.set('cfg/main',S.cfg);
   COLS.forEach(c=>(S[c]||[]).concat(c==='animais'?(S.vend||[]):[]).forEach(o=>{if(!o.id)o.id=uid();m.set(c+'/'+o.id,o)}));
   ((S.op&&S.op.docs)||[]).forEach(o=>{if(o&&o.id)m.set('cfg/'+o.id,o)}); /* custo operacional (operacional.js) */
+  ((S.lc&&S.lc.docs)||[]).forEach(o=>{if(o&&o.id)m.set('cfg/'+o.id,o)}); /* leitura de cocho (vet.js) */
   ((S.vt&&S.vt.docs)||[]).forEach(o=>{if(o&&o.id)m.set('cfg/'+o.id,o)}); /* painel do veterinário (vet.js) */
   return m;
 }
@@ -4014,6 +4032,7 @@ function rebuild(){
      compras:vals('compras'),formulas:vals('formulas').sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')),batidas:vals('batidas'),forn:vals('forn'),san:vals('san')};
   S.op={docs:[...SYNC.remote.cfg.entries()].filter(([k])=>k.indexOf('op_')===0).map(([,v])=>v)};
   S.vt={docs:[...SYNC.remote.cfg.entries()].filter(([k])=>k.indexOf('vt')===0).map(([,v])=>v)};
+  S.lc={docs:[...SYNC.remote.cfg.entries()].filter(([k])=>k.indexOf('lc_')===0).map(([,v])=>v)};
 }
 function goReady(seeded){
   clearTimeout(SYNC.timer);FB.ready=true;
@@ -4215,7 +4234,7 @@ async function enviarChamado(o){
   ks.slice(0,Math.max(0,ks.length-5)).forEach(k=>{up['chamados.'+k]=FS.deleteField()});
   await FS.updateDoc(ref,up);return id;
 }
-window.TIP={get S(){return S},diagSuporte,enviarChamado,chamados:()=>(CONTA&&CONTA.chamados)||{},getToken:()=>(FB.on&&FB.user&&FB.user.getIdToken)?FB.user.getIdToken():Promise.resolve(''),custoAnimais:custoAnimaisSim,save,render,toast,sheet,closeModal,fld,selF,kv,head,esc,brl,fmt,fmtData,hoje,addDias,diffDias,num,impNum,r2,uid,sum,ALLA,SAN,VIEWS,ACT,FORMS,TITULOS,ico,ivNoLote,pontosPeso,pdfNovo,isAdmin:isSuper,isVet,lotePresente,opDia:()=>num(S.cfg.opDia)};
+window.TIP={get S(){return S},diagSuporte,enviarChamado,chamados:()=>(CONTA&&CONTA.chamados)||{},getToken:()=>(FB.on&&FB.user&&FB.user.getIdToken)?FB.user.getIdToken():Promise.resolve(''),custoAnimais:custoAnimaisSim,save,render,toast,sheet,closeModal,fld,selF,kv,head,esc,brl,fmt,fmtData,hoje,addDias,diffDias,num,impNum,r2,uid,sum,ALLA,SAN,VIEWS,ACT,FORMS,TITULOS,ico,ivNoLote,pontosPeso,pdfNovo,isAdmin:isSuper,isVet,lotePresente,loteCalc,loteQtd,areaDe:id=>area(id),opDia:()=>num(S.cfg.opDia)};
 boot();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
@@ -4226,7 +4245,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
 
 </script>
 <script type="module" src="operacional.js?v=2"></script>
-<script type="module" src="vet.js?v=1"></script>
+<script type="module" src="vet.js?v=2"></script>
 <script type="module" src="simulacao.js?v=1"></script>
 <script type="module" src="suporte.js?v=1"></script>
 </body>
