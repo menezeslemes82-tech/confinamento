@@ -819,7 +819,7 @@ VIEWS.areas=()=>{
   const h=head('Pastos e baias',S.areas.length+' área(s) · '+fmt(sum(S.areas,a=>a.m2)/10000,1)+' ha no total'+(oc.length?' · lotação média '+fmt(tHa>0?tUA/tHa:0,2)+' UA/ha':''),'<button class="btn sm" data-act="novaArea">+ Nova área</button>');
   if(!S.areas.length)return h+'<div class="card empty">Cadastre pastos ou baias.</div>';
   return h+'<div class="card">'+U.map(({a,u})=>{const ls=lotesDaArea(a.id);
-    return '<div class="row" data-act="area" data-id="'+a.id+'"><div class="g"><b>'+esc(a.nome)+'</b><span>'+(ls.length?ls.map(l=>esc(l.nome)+' ('+loteQtd(l)+')').join(', '):'livre')+'</span>'
+    return '<div class="row" data-act="area" data-id="'+a.id+'"><div class="g"><b>'+esc(a.nome)+'</b>'+(a.tipo?' <span class="mut" style="font-size:12px;font-weight:600">'+a.tipo+'</span>':'')+'<span>'+(ls.length?ls.map(l=>esc(l.nome)+' ('+loteQtd(l)+')').join(', '):'livre')+'</span>'
       +(u.n?'<span style="display:block;margin-top:2px"><b style="color:var(--green)">'+fmt(u.uaha,2)+' UA/ha</b> · '+fmt(u.ua,1)+' UA · '+fmt(u.kg,0)+' kg</span>':'')+'</div>'
       +'<div class="r"><b>'+fmt(num(a.m2)/10000,2)+' ha</b><span class="mut" style="font-size:12px">'+fmt(a.m2)+' m²</span></div></div>'}).join('')
     +'<p class="note" style="margin:10px 0 0">UA/ha = (peso total dos animais do pasto ÷ 450) ÷ hectares. Usa o peso atual de cada animal (o da última pesagem, projetado até hoje pelo ganho do lote). A lotação média considera só os pastos com animais.</p></div>';
@@ -1169,8 +1169,8 @@ function mVarios(){
    +'<p class="note" id="bk-t"></p><button class="btn block" style="margin-top:8px">Cadastrar</button></form>');
 }
 function mArea(id){
-  const a=id?area(id):{nome:'',m2:''};
-  sheet('<h2>'+(id?'Área':'Nova área')+'</h2><form data-form="area" data-id="'+(id||'')+'">'+fld('ar-n','Nome (pasto ou baia)',a.nome,{txt:1})+fld('ar-m','Área (m²)',a.m2)+'<p class="note" id="ar-ha">'+fmt(num(a.m2)/10000,2)+' hectares</p><button class="btn block" style="margin-top:8px">Salvar</button></form>'+(id?delBtn('areas',id):''));
+  const a=id?area(id):{nome:'',m2:''},tp=a.tipo||'';
+  sheet('<h2>'+(id?(tp||'Área'):'Nova área')+'</h2><form data-form="area" data-id="'+(id||'')+'"><input type="hidden" id="ar-t" value="'+esc(tp)+'"><label>Tipo</label><div class="seg" id="ar-seg">'+['Pasto','Baia'].map(t=>'<button type="button" data-act="arTipo" data-t="'+t+'" class="'+(tp===t?'on':'')+'">'+t+'</button>').join('')+'</div><div id="ar-box" style="'+(tp?'':'display:none')+'"><label for="ar-n" id="ar-nl">'+(tp?'Nome '+(tp==='Baia'?'da baia':'do pasto'):'Nome')+'</label><input id="ar-n" type="text" inputmode="text" value="'+esc(a.nome)+'"></div>'+fld('ar-m','Área (m²)',a.m2)+'<p class="note" id="ar-ha">'+fmt(num(a.m2)/10000,2)+' hectares</p><button class="btn block" style="margin-top:8px">Salvar</button></form>'+(id?delBtn('areas',id):''));
 }
 function mInsumo(id){
   const i=id?insumo(id):{nome:'',cat:'',un:'kg',saco:'',ms:'',pb:'',ndt:'',na:'',am:'',ee:'',iono:''};
@@ -1263,10 +1263,11 @@ FORMS.varios=()=>{
   S.animais.push(...novos);save();closeModal();render(false);toast(q+' animais cadastrados');
 };
 FORMS.area=()=>{
-  const id=$('[data-form=area]').dataset.id,nome=$('#ar-n').value.trim(),m2=num($('#ar-m').value);
+  const id=$('[data-form=area]').dataset.id,tipo=$('#ar-t').value,nome=$('#ar-n').value.trim(),m2=num($('#ar-m').value);
+  if(!tipo)return toast('Selecione se é pasto ou baia');
   if(!nome)return toast('Informe o nome');
   if(S.areas.some(a=>a.nome.toLowerCase()===nome.toLowerCase()&&a.id!==id))return toast('Já existe uma área com esse nome');
-  if(id)Object.assign(area(id),{nome,m2});else S.areas.push({id:uid(),nome,m2});
+  if(id)Object.assign(area(id),{nome,m2,tipo});else S.areas.push({id:uid(),nome,m2,tipo});
   save();closeModal();render(false);toast('Área salva');
 };
 FORMS.insumo=()=>{
@@ -1366,7 +1367,7 @@ const ACT={
   alSave:()=>{const on=new Set([...document.querySelectorAll('.al-cb:checked')].map(c=>c.dataset.id));
     document.querySelectorAll('.al-cb').forEach(c=>{const an=byId(S.animais,c.dataset.id);if(an){const nl=on.has(an.id)?AL.id:'';if(c.checked||an.loteId===AL.id)moverAnimal(an,nl,hoje())}});
     save();closeModal();render(false);toast(on.size+' animal(is) no lote')},
-  novaArea:()=>mArea(),area:d=>mArea(d.id),
+  arTipo:d=>{$('#ar-t').value=d.t;document.querySelectorAll('#ar-seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===d.t));$('#ar-box').style.display='';$('#ar-nl').textContent='Nome '+(d.t==='Baia'?'da baia':'do pasto');$('#ar-n').focus()},novaArea:()=>mArea(),area:d=>mArea(d.id),
   novoInsumo:()=>mInsumo(),insumo:d=>mInsumo(d.id),
   novaCompra:()=>mCompra(),compra:d=>mCompra(d.id),
   novaFormula:()=>mFormula(),formula:d=>mFormula(d.id),
