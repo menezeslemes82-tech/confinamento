@@ -1,4 +1,4 @@
-/* ===== Simulação de terminação — módulo separado do AIMEX Confinamento =====
+/* ===== Simulação de terminação — módulo separado do Confina Pro =====
    Só LÊ os animais/lotes (último peso, quantidade). Não altera lote, custo nem cobrança.
    As simulações salvas ficam em  u/{uid}/cfg/op_xxxx  (tipo 'sim'), junto com os dados do módulo operacional. */
 (function () {
