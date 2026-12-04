@@ -47,11 +47,11 @@
   const delBtn = (id, t) => '<button type="button" class="btn line block" style="margin-top:10px;color:var(--red)" data-act="vtDel" data-id="' + id + '">Excluir</button>';
 
   /* ---------- visão do veterinário ---------- */
-  const TABSV = [['resumo', 'Resumo'], ['prot', 'Protocolos'], ['lemb', 'Lembretes'], ['visi', 'Visitas'], ['ocor', 'Ocorrências']];
+  const TABSV = [['resumo', 'Resumo'], ['prot', 'Protocolos'], ['lemb', 'Lembretes'], ['visi', 'Visitas'], ['ocor', 'Ocorrências'], ['cocho', 'Cocho']];
   VIEWS.vet = () => {
     if (!vet()) return '<div class="card empty">Acesso restrito ao veterinário.</div>';
     const chips = '<div class="chips">' + TABSV.map(([id, t]) => '<button class="chip ' + (F.tab === id ? 'on' : '') + '" data-act="vtTab" data-id="' + id + '">' + t + (id === 'lemb' && pend().length ? ' (' + pend().length + ')' : '') + '</button>').join('') + '</div>';
-    const body = { resumo: vResumo, prot: vProt, lemb: vLemb, visi: vVisi, ocor: vOcor }[F.tab]();
+    const body = { resumo: vResumo, prot: vProt, lemb: vLemb, visi: vVisi, ocor: vOcor, cocho: vCocho }[F.tab]();
     return head('Gestão veterinária', esc(fz())) + chips + body;
   };
 
@@ -232,6 +232,48 @@
     return card + painel0();
   };
 
+  /* ---------- leitura de cocho ----------
+     Percentuais (nota 1 = aumentar, nota 3 = diminuir) são do veterinário: doc cfg/vtc_cocho.
+     Leituras: docs cfg/lc_xxx (o proprietário também grava). */
+  const LC = () => { const S = T.S; if (!S.lc) S.lc = { docs: [] }; if (!S.lc.docs) S.lc.docs = []; return S.lc.docs; };
+  const ccCfg = () => { const c = D().find(x => x.t === 'c'); return c ? { aum: num(c.aum), dim: num(c.dim), def: false } : { aum: 10, dim: 10, def: true }; };
+  const ccAdj = (nota, c) => nota === 1 ? c.aum : nota === 3 ? -c.dim : 0;
+  const ccTxt = nota => nota === 1 ? 'Aumentar o trato' : nota === 3 ? 'Diminuir o trato' : 'Manter o trato';
+  const ccNome = ['', 'Nota 1', 'Nota 2', 'Nota 3'];
+  const ccCor = n => n === 1 ? '#c0392b' : n === 3 ? '#b8860b' : '#237a3f';
+  function vCocho() {
+    const c = ccCfg();
+    return '<div class="card"><h3>Leitura de cocho</h3><p class="note" style="margin:0 0 10px">Defina quanto o trato muda a cada nota. O proprietário só vê esses valores e aplica na leitura de cocho dele.</p>'
+      + '<div class="kv" style="grid-template-columns:1fr 1fr 1fr">' + kv('Nota 1', 'aumentar') + kv('Nota 2', 'manter') + kv('Nota 3', 'diminuir') + '</div>'
+      + '<div class="cfgrow" style="margin-top:10px">' + fld('cc-a', 'Nota 1: aumentar (%)', String(c.aum).replace('.', ',')) + fld('cc-d', 'Nota 3: diminuir (%)', String(c.dim).replace('.', ',')) + '</div>'
+      + (c.def ? '<p class="note">Ainda não definido: valendo 10% e 10% como padrão.</p>' : '')
+      + '<button type="button" class="btn block" data-act="vtCcSave">Salvar percentuais</button></div>'
+      + '<div class="card"><a class="row" href="#cocho"><div class="g"><b>Abrir a leitura de cocho</b><span>Registrar notas por lote e ver o ajuste do trato</span></div></a></div>';
+  }
+  F.cd = '';
+  VIEWS.cocho = () => {
+    const c = ccCfg(), d = F.cd || hoje(), ls = lotes().filter(T.lotePresente);
+    const rd = (id) => LC().find(x => x.loteId === id && x.d === d);
+    const regra = '<div class="card"><div class="kv" style="grid-template-columns:repeat(3,1fr)">'
+      + '<div><small>Nota 1</small><b style="color:' + ccCor(1) + '">+' + fmt(c.aum, 1) + '%</b><small>aumentar</small></div>'
+      + '<div><small>Nota 2</small><b style="color:' + ccCor(2) + '">0%</b><small>manter</small></div>'
+      + '<div><small>Nota 3</small><b style="color:' + ccCor(3) + '">−' + fmt(c.dim, 1) + '%</b><small>diminuir</small></div></div>'
+      + '<p class="note" style="margin:8px 0 0">Percentuais definidos pelo veterinário' + (c.def ? ' (padrão até ele definir)' : '') + '.</p></div>';
+    const cards = ls.map(l => {
+      const r = rd(l.id), base = (T.loteCalc(l) || {}).consHojeL || 0, a = T.areaDe(l.areaId);
+      const bt = [1, 2, 3].map(n => '<button type="button" data-act="ccNota" data-l="' + l.id + '" data-n="' + n + '" style="flex:1;font-size:22px;font-weight:800;padding:14px 0;border-radius:12px;border:2px solid ' + (r && r.nota === n ? ccCor(n) : 'var(--line)') + ';background:' + (r && r.nota === n ? ccCor(n) : 'var(--card)') + ';color:' + (r && r.nota === n ? '#fff' : 'inherit') + '">' + n + '</button>').join('');
+      const res = r ? '<div style="margin-top:8px;font-size:14px"><b style="color:' + ccCor(r.nota) + '">' + ccTxt(r.nota) + (r.pct ? ' ' + (r.pct > 0 ? '+' : '−') + fmt(Math.abs(r.pct), 1) + '%' : '') + '</b>' + (base > 0 ? ' · ' + fmt(r.base, 0) + ' → <b>' + fmt(r.novo, 0) + ' kg/dia</b>' : '') + '</div>' : '';
+      return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:16px">' + esc(l.nome) + '</b><span class="mut" style="font-size:12px">' + esc(a ? a.nome : '') + (base > 0 ? ' · previsto ' + fmt(base, 0) + ' kg/dia' : '') + '</span></div><div style="display:flex;gap:8px;margin-top:8px">' + bt + '</div>' + res + '</div>';
+    }).join('');
+    const H = LC().filter(x => x.t === 'r').sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0).slice(0, 25);
+    const hist = H.length ? '<div class="card"><h3>Últimas leituras</h3><div class="scroll"><table><tr><th>Data</th><th>Lote</th><th>Nota</th><th>Ajuste</th><th></th></tr>' + H.map(x => '<tr><td>' + fmtData(x.d) + '</td><td>' + esc(nomeLote(x.loteId) || '—') + '</td><td><b style="color:' + ccCor(x.nota) + '">' + x.nota + '</b></td><td>' + (x.pct ? (x.pct > 0 ? '+' : '−') + fmt(Math.abs(x.pct), 1) + '%' : 'manter') + '</td><td><button type="button" class="rm" data-act="ccDel" data-id="' + x.id + '" aria-label="Excluir">×</button></td></tr>').join('') + '</table></div></div>' : '';
+    return head('Leitura de cocho', 'Nota 1 a 3 por lote e ajuste do trato')
+      + regra
+      + '<div class="card">' + fld('cc-dt', 'Data da leitura', d, { type: 'date' }) + '</div>'
+      + (cards || '<div class="card empty">Nenhum lote ativo para ler o cocho.</div>')
+      + hist + (vet() ? '<p class="note"><a href="#vet" data-act="vtTab" data-id="cocho">Alterar percentuais</a></p>' : '');
+  };
+
   /* ---------- ações ---------- */
   const so = () => { if (!vet()) { toast('Só o veterinário altera isso'); return false; } return true; };
   Object.assign(ACT, {
@@ -247,6 +289,27 @@
     vtFeito: d => { const l = byId(d.id); if (!l) return; l.feito = !l.feito; if (l.feito) { l.feitoEm = new Date().toISOString(); l.feitoPor = vet() ? 'veterinário' : 'proprietário'; } else { delete l.feitoEm; delete l.feitoPor; } T.save(); closeModal(); T.render(false); toast(l.feito ? 'Marcado como feito' : 'Reaberto'); },
     vtWa: d => { const l = byId(d.id); if (!l) return; const u = waLink(txtLemb(l)); if (u) window.open(u, '_blank'); },
     vtVWa: d => { const v = byId(d.id); if (!v) return; const u = waLink('*' + fz() + '* — visita técnica de ' + fmtData(v.data) + (v.loteId ? '\nLote: ' + nomeLote(v.loteId) : '') + (v.achados ? '\n\n*Encontrado:*\n' + v.achados : '') + (v.recomend ? '\n\n*Recomendações:*\n' + v.recomend : '') + (v.proxima ? '\n\nPróxima visita: ' + fmtData(v.proxima) : '')); if (u) window.open(u, '_blank'); },
+    vtCcSave: () => {
+      if (!so()) return;
+      const a = num(val('cc-a').replace(',', '.')), b = num(val('cc-d').replace(',', '.'));
+      if (!(a >= 0 && a <= 100) || !(b >= 0 && b <= 100)) return toast('Informe percentuais entre 0 e 100');
+      let c = D().find(x => x.t === 'c'); if (!c) { c = { id: 'vtc_cocho', t: 'c' }; D().push(c); }
+      c.aum = a; c.dim = b; T.save(); T.render(false); toast('Percentuais salvos');
+    },
+    ccNota: d => {
+      const n = +d.n, l = lotes().find(x => x.id === d.l); if (!l) return;
+      const dt = F.cd || hoje(), c = ccCfg(), base = (T.loteCalc(l) || {}).consHojeL || 0;
+      let r = LC().find(x => x.loteId === l.id && x.d === dt);
+      if (r && r.nota === n) { T.S.lc.docs = LC().filter(x => x !== r); T.save(); T.render(false); return; }
+      const pct = ccAdj(n, c);
+      if (!r) { r = { id: 'lc_' + uid(), t: 'r', loteId: l.id, d: dt }; LC().push(r); }
+      Object.assign(r, { nota: n, pct, base: Math.round(base), novo: Math.round(base * (1 + pct / 100)), por: vet() ? 'veterinário' : 'proprietário' });
+      T.save(); T.render(false);
+    },
+    ccDel: (d, t) => {
+      if (!t.dataset.arm) { t.dataset.arm = 1; t.textContent = '?'; return; }
+      T.S.lc.docs = LC().filter(x => x.id !== d.id); T.save(); T.render(false);
+    },
     vtDel: (d, t) => {
       if (!so()) return;
       if (!t.dataset.arm) { t.dataset.arm = 1; t.textContent = 'Toque de novo para confirmar'; return; }
@@ -254,9 +317,10 @@
     }
   });
   document.addEventListener('change', e => {
+    if (e.target && e.target.id === 'cc-dt') { F.cd = e.target.value; T.render(false); return; }
     if (e.target && e.target.id === 'va-l') { const l = lotes().find(x => x.id === e.target.value), di = $('va-d'); if (l && di && l.inicio) di.value = l.inicio; }
   });
 
-  T.TITULOS.vet = 'Gestão veterinária'; T.TITULOS.vetinfo = 'Recomendações veterinárias';
+  T.TITULOS.cocho = 'Leitura de cocho'; T.TITULOS.vet = 'Gestão veterinária'; T.TITULOS.vetinfo = 'Recomendações veterinárias';
   T.render(false);
 })();
