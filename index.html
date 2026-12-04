@@ -172,6 +172,10 @@ a.row{color:inherit}
 body.adm #tabs{display:none}
 body.adm #view{padding-bottom:40px}
 @media(max-width:480px){.net:not(.off) .nl{display:none}.net{padding:4px 8px}}
+.nutbar{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}
+.nutbar a{flex:none;padding:9px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:13px;color:var(--mut)}
+.nutbar a.on{background:var(--green);border-color:var(--green);color:#fff}
+#side a.sub{padding:8px 12px 8px 46px;font-size:13px;font-weight:600}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#e8e2d3;border-radius:12px;padding:4px;margin:12px 0 4px}
 .seg button{border:0;background:transparent;border-radius:9px;padding:10px 6px;font-weight:700;color:var(--mut)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -621,10 +625,12 @@ const IC={
  mais:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'
 };
 const ico=n=>'<svg class="ic" viewBox="0 0 24 24">'+IC[n]+'</svg>';
-const NAV=[['painel','Painel'],['lotes','Lotes'],['animais','Animais'],['manejo','Manejo'],['venda','Venda'],['analise','Análise de animais'],['sim','Simulação'],['custos','Custos do lote'],['cobranca','Cobrança por dono'],['sanidade','Sanidade'],['batida','Batida'],['hist','Fornecimento'],['formulas','Formulações'],['insumos','Insumos'],['compras','Compras'],['areas','Pastos e baias'],['config','Ajustes']];
-const TABS=[['painel','Painel'],['lotes','Lotes'],['batida','Batida'],['insumos','Insumos'],['mais','Mais']];
-const MAIS=['vetinfo','bloqueios','animais','manejo','venda','analise','sim','custos','cobranca','sanidade','hist','formulas','compras','areas','config'];
-const TITULOS={admin:'Administração',painel:'Painel',lotes:'Lotes',animais:'Animais',manejo:'Manejo',venda:'Venda',analise:'Análise de animais',sim:'Simulação',custos:'Custos do lote',cobranca:'Cobrança por proprietário',sanidade:'Sanidade',batida:'Batida',hist:'Histórico de fornecimento',formulas:'Formulações',insumos:'Lista de insumos',compras:'Compra de insumos',areas:'Pastos e baias',config:'Ajustes',mais:'Mais'};
+const NAV=[['painel','Painel'],['areas','Pastos e baias'],['lotes','Cadastro de lotes'],['animais','Cadastro de animais'],['manejo','Manejo'],['sanidade','Sanidade'],['nutricao','Nutrição'],['custos','Custo de lote'],['analise','Análise de animais'],['sim','Simulações'],['cobranca','Cobrança por dono'],['venda','Venda'],['config','Ajustes']];
+const NUT=[['insumos','Insumos'],['compras','Compras'],['formulas','Formulações'],['batida','Batida'],['hist','Fornecimento']];
+const nutBar=()=>'<div class="nutbar">'+NUT.map(([id,t])=>'<a href="#'+id+'" class="'+(view===id?'on':'')+'">'+t+'</a>').join('')+'</div>';
+const TABS=[['painel','Painel'],['lotes','Lotes'],['manejo','Manejo'],['nutricao','Nutrição'],['mais','Mais']];
+const MAIS=['vetinfo','bloqueios','animais','venda','analise','sim','custos','cobranca','sanidade','areas','config'];
+const TITULOS={admin:'Administração',painel:'Painel',lotes:'Lotes',animais:'Animais',manejo:'Manejo',venda:'Venda',analise:'Análise de animais',sim:'Simulação',custos:'Custos do lote',cobranca:'Cobrança por proprietário',sanidade:'Sanidade',batida:'Batida',hist:'Histórico de fornecimento',formulas:'Formulações',insumos:'Lista de insumos',compras:'Compra de insumos',areas:'Pastos e baias',config:'Ajustes',mais:'Mais',nutricao:'Nutrição'};
 let view='painel',deferredInstall=null,BT=null,FD=null,fHist='',fHistF='',fAn='',fSel=false;
 
 const pend=()=>ADM.contas.filter(c=>c.status==='pendente').length;
@@ -635,8 +641,8 @@ function chrome(){
   document.body.classList.toggle('adm',adm);
   const sair=(FAZ_ABERTA?'<a href="#" data-act="admVoltar" class="side-out">← Voltar à administração</a>':'')+(FB.on?'<a href="#" data-act="logout" class="side-out">'+ico('sair')+'Sair</a>':'');
   const nav=adm?[['admin','Clientes']]:(isVet()?[['vet','Painel do veterinário']].concat(NAV,[['bloqueios','Bloqueios']]):NAV.concat([['vetinfo','Recomendações veterinárias']]));
-  $('#side').innerHTML='<div class="brand"><img src="'+((!adm&&S.cfg.logo)||ICON192)+'" alt="" style="'+((!adm&&S.cfg.logo)?'background:#fff;object-fit:contain;padding:2px':'')+'">'+((!adm&&S.cfg.logo)?esc(S.cfg.fazenda):'Confina Pro')+'</div>'+nav.map(([id,t])=>'<a href="#'+id+'" class="'+(view===id?'on':'')+'">'+ico(id==='admin'?'admin':id)+t+(id==='admin'&&pend()?'<span class="nav-b">'+pend()+'</span>':'')+'</a>').join('')+(adm?'':appBtn())+sair;
-  $('#tabs').innerHTML=adm?'':(isVet()?[['vet','Veterinário']].concat(TABS.slice(1)):TABS).map(([id,t])=>{const on=view===id||(id==='mais'&&(MAIS.includes(view)||view==='mais'));return '<a href="#'+id+'" class="'+(on?'on':'')+'">'+ico(id)+t+'</a>'}).join('');
+  $('#side').innerHTML='<div class="brand"><img src="'+((!adm&&S.cfg.logo)||ICON192)+'" alt="" style="'+((!adm&&S.cfg.logo)?'background:#fff;object-fit:contain;padding:2px':'')+'">'+((!adm&&S.cfg.logo)?esc(S.cfg.fazenda):'Confina Pro')+'</div>'+nav.map(([id,t])=>{const nut=id==='nutricao',on=nut?(view==='nutricao'||NUT.some(x=>x[0]===view)):view===id;return '<a href="#'+id+'" class="'+(on?'on':'')+'">'+ico(id==='admin'?'admin':nut?'insumos':id)+t+(id==='admin'&&pend()?'<span class="nav-b">'+pend()+'</span>':'')+'</a>'+(nut&&on?NUT.map(([sid,st])=>'<a href="#'+sid+'" class="sub'+(view===sid?' on':'')+'">'+st+'</a>').join(''):'')}).join('')+(adm?'':appBtn())+sair;
+  $('#tabs').innerHTML=adm?'':(isVet()?[['vet','Veterinário']].concat(TABS.slice(1)):TABS).map(([id,t])=>{const on=view===id||(id==='nutricao'&&NUT.some(x=>x[0]===view))||(id==='mais'&&(MAIS.includes(view)||view==='mais'));return '<a href="#'+id+'" class="'+(on?'on':'')+'">'+ico(id==='nutricao'?'insumos':id)+t+'</a>'}).join('');
   const fzLogo=(!adm&&S.cfg.logo)||'';
   $('#top').innerHTML='<img class="logo'+(fzLogo?' fz':'')+'" src="'+(fzLogo||ICON192)+'" alt=""><div><h1>'+esc(adm?'Administração':(TITULOS[view]||''))+'</h1><small>'+esc(adm?'Aimex · clientes e acessos':S.cfg.fazenda)+'</small></div><div class="sp"></div><div class="net'+(navigator.onLine?'':' off')+'"><i></i><span class="nl">'+netLabel()+'</span></div>'+(FAZ_ABERTA?'<button class="topout" data-act="admVoltar">← Admin</button>':(FB.on?'<button class="topout" data-act="logout">Sair</button>':''));
 }
@@ -730,8 +736,8 @@ VIEWS.painel=()=>{
   const cab=ms?cabFim:S.animais.length+sum(S.lotes.filter(l=>!loteTemReg(l.id)&&loteCalc(l).st!=='encerrado'),l=>l.qtd);
   const prev=sum(ativos,l=>loteCalc(l).consHojeL);
   const estVal=sum(S.insumos,i=>{const c=compraCalc(i.id);return Math.max(0,c.estoque)>0?c.valorEstoque:0});
-  const forn30=sum(S.forn.filter(h=>h.data>addDias(hoje(),-30)),h=>h.valor);
-  const kg30=sum(S.forn.filter(h=>h.data>addDias(hoje(),-30)),h=>h.kg);
+  const ymF=ms||hoje().slice(0,7),fornM=S.forn.filter(h=>(h.data||'').slice(0,7)===ymF);
+  const forn30=sum(fornM,h=>h.valor),kg30=sum(fornM,h=>h.kg);
   const ym=ms||hoje().slice(0,7),nutMes=sum(S.forn.filter(h=>(h.data||'').slice(0,7)===ym),h=>h.valor),nutTot=sum(S.forn.filter(h=>!ms||(h.data||'')<=fimM),h=>h.valor),sanMes=sum(SAN().filter(e=>(e.data||'').slice(0,7)===ym),e=>e.valor),sanTot=sum(SAN().filter(e=>!ms||(e.data||'')<=fimM),e=>e.valor),mLb=MESES_PT[+ym.slice(5,7)-1]+(ms?'/'+ym.slice(2,4):'');
   const EDR=estoqueDias().rows;const al=[];
   const sl=S.animais.filter(a=>!a.loteId).length;
@@ -756,7 +762,7 @@ VIEWS.painel=()=>{
   return seletor+'<div class="stats s4">'
    +'<div class="stat"><div class="l">Animais'+(ms?' (fim do mês)':'')+'</div><div class="v">'+fmt(cab)+'</div><div class="s">'+(ms?'na fazenda em '+fmtData(fimM):ativos.length+' lote(s) ativo(s) de '+S.lotes.length)+'</div></div>'
    +'<div class="stat"><div class="l">Trato previsto hoje</div><div class="v">'+fmt(prev/1000,2)+' <small>t</small></div><div class="s">pelo peso estimado de hoje</div></div>'
-   +'<div class="stat"><div class="l">Fornecido (30 dias)</div><div class="v">'+fmt(kg30/1000,1)+' <small>t</small></div><div class="s">'+brl(forn30)+'</div></div>'
+   +'<div class="stat"><div class="l">Fornecido em '+MESES_PT[+ymF.slice(5,7)-1]+'/'+ymF.slice(0,4)+'</div><div class="v">'+fmt(kg30/1000,1)+' <small>t</small></div><div class="s">'+fmt(kg30,0)+' kg · '+brl(forn30)+'</div></div>'
    +'<div class="stat"><div class="l">Insumos em estoque</div><div class="v">'+'R$ '+fmt(estVal)+'</div><div class="s">pelo custo médio de compra</div></div></div>'
    +'<div class="stats s4" style="margin-top:12px">'
    +'<div class="stat"><div class="l">Nutrição em '+mLb+'</div><div class="v">'+brl(nutMes)+'</div><div class="s">total lançado'+(ms?' até o fim do mês':'')+': '+brl(nutTot)+'</div></div>'
@@ -901,7 +907,8 @@ VIEWS.admin=()=>{
   return h+'<p class="note">Liberar dá acesso imediato (o cliente vê a tela mudar sozinho). Cada cliente enxerga só os dados da própria fazenda.</p>';
 };
 
-VIEWS.mais=()=>'<div class="card">'+([]).concat([['animais','Animais','Cadastro individual por brinco'],['manejo','Manejo','Pesagem e mudança de lote'],['venda','Venda','Pesagem no curral e frigorífico'],['analise','Análise de animais','Custo, ganho e ficha de qualquer animal'],['sim','Simulação','Projete fases, custo, @ produzida e resultado'],['custos','Custos do lote','Ração rateada pelo peso do animal'],['cobranca','Cobrança por proprietário','Nutrição de cada dono, por ingrediente'],['sanidade','Sanidade','Vacinas e tratamentos, por lote ou animal'],['hist','Histórico de fornecimento','O que foi dado em cada pasto'],['formulas','Formulações','Receitas, custo e nutrientes'],['compras','Compra de insumos','Entradas de matéria-prima'],['areas','Pastos e baias','Áreas cadastradas'],['config','Ajustes','Listas, conta e instalação']]).concat(isVet()?[['bloqueios','Bloqueios','O que o usuário não pode alterar'],['painel','Visão do proprietário','Painel como o usuário vê']]:[['vetinfo','Recomendações veterinárias','Lembretes, protocolo e visitas']]).map(([id,t,s])=>'<a class="row" href="#'+id+'"><div class="g"><b>'+t+'</b><span>'+s+'</span></div>'+ico(id)+'</a>').join('')+'</div>';
+VIEWS.nutricao=()=>'<div class="card">'+[['insumos','Insumos','Lista de matérias-primas e preços'],['compras','Compras','Entradas de insumos'],['formulas','Formulações','Receitas, custo e nutrientes'],['batida','Batida','Fabricar a ração e lançar o fornecimento'],['hist','Fornecimento','O que foi dado em cada pasto']].map(([id,t,x])=>'<a class="row" href="#'+id+'"><div class="g"><b>'+t+'</b><span>'+x+'</span></div>'+ico(id==='hist'?'insumos':id)+'</a>').join('')+'</div>';
+VIEWS.mais=()=>'<div class="card">'+([]).concat([['animais','Animais','Cadastro individual por brinco'],['venda','Venda','Pesagem no curral e frigorífico'],['analise','Análise de animais','Custo, ganho e ficha de qualquer animal'],['sim','Simulação','Projete fases, custo, @ produzida e resultado'],['custos','Custos do lote','Ração rateada pelo peso do animal'],['cobranca','Cobrança por proprietário','Nutrição de cada dono, por ingrediente'],['sanidade','Sanidade','Vacinas e tratamentos, por lote ou animal'],['nutricao','Nutrição','Insumos, compras, formulações, batida e fornecimento'],['areas','Pastos e baias','Áreas cadastradas'],['config','Ajustes','Listas, conta e instalação']]).concat(isVet()?[['bloqueios','Bloqueios','O que o usuário não pode alterar'],['painel','Visão do proprietário','Painel como o usuário vê']]:[['vetinfo','Recomendações veterinárias','Lembretes, protocolo e visitas']]).map(([id,t,s])=>'<a class="row" href="#'+id+'"><div class="g"><b>'+t+'</b><span>'+s+'</span></div>'+ico(id)+'</a>').join('')+'</div>';
 
 VIEWS.config=()=>{
   const L=S.cfg.listas,ad=isOwner(),ta=(k,t)=>'<label>'+t+' (um por linha)</label><textarea id="ls-'+k+'" rows="6" '+(ad?'':'disabled')+'>'+esc((L[k]||[]).join('\n'))+'</textarea>';
@@ -1595,7 +1602,7 @@ function render(top){PHC.clear();
   if(novo!==view)top=true;
   view=novo;
   const mn=$('#main'),y=window.scrollY,ym=mn?mn.scrollTop:0;
-  $('#view').innerHTML=VIEWS[view]();
+  $('#view').innerHTML=(NUT.some(x=>x[0]===view)?nutBar():'')+VIEWS[view]();
   chrome();
   if(window.OP)OP.bar(view);
   window.scrollTo(0,top?0:y);
@@ -2258,7 +2265,7 @@ function mjGmd(a,kg,d){
 function mManejo(){
   if(!MJ.data)MJ.data=hoje();
   const lt=[['','Manter no lote atual'],['none','Sem lote']].concat(S.lotes.map(l=>[l.id,l.nome]));
-  sheet('<h2>Manejo</h2><div>'
+  sheet('<style>#sheet .mjw #mj-b,#sheet .mjw #mj-k{font-size:22px;font-weight:700;padding:14px 12px}#sheet .mjw #mj-card{font-size:16px;line-height:1.5;background:#fff8e8;border-left:5px solid var(--amber)}#sheet .mjw #mj-g{font-size:16px}#sheet .mjw .mjt{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}#sheet .mjw .mjl{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--card)}#sheet .mjw .mjl b.n{font-size:18px}#sheet .mjw .mjl .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}#sheet .mjw .mjl .mg div{background:var(--bg);border-radius:10px;padding:8px 4px}#sheet .mjw .mjl .mg small{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:700}#sheet .mjw .mjl .mg strong{font-size:20px;font-variant-numeric:tabular-nums}</style><h2>Manejo</h2><div class="mjw">'
    +fld('mj-d','Data da pesagem (vale para todos os animais)',MJ.data,{type:'date'})
    +'<div style="margin-top:8px"><label for="mj-b">Número do animal</label><input id="mj-b" type="text" inputmode="text" autocomplete="off" placeholder="Digite o brinco e toque Enter"></div>'
    +'<div id="mj-sug" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"></div>'
@@ -2267,7 +2274,7 @@ function mManejo(){
    +'<div id="mj-g" class="mut" style="margin:2px 0 4px;min-height:18px"></div>'
    +'<label style="display:flex;gap:10px;align-items:center;margin:0 0 10px;font-weight:600"><input type="checkbox" id="mj-ap" style="width:22px;height:22px"> Apto ao abate</label>'
    +'<button type="button" class="btn block" data-act="mjAdd" id="mj-add">Adicionar pesagem</button>'
-   +'<h3 style="margin:14px 0 4px">Animais lançados <span id="mj-n" class="mut"></span></h3><div id="mj-list"></div>'
+   +'<h3 style="margin:14px 0 4px">Animais lançados <span id="mj-n" class="mut"></span></h3><div id="mj-list"></div><div id="mj-res"></div>'
    +'<button type="button" class="btn block" style="margin-top:10px;background:#1f6b3a" data-act="mjFim">Finalizar manejo</button>'
    +'<button type="button" class="btn line block" style="margin-top:8px" data-act="close">Continuar depois (mantém os lançados)</button></div>');
   mjList();if(MJ.sel)mjPick(MJ.sel,true);
@@ -2299,8 +2306,28 @@ function mjGcalc(){
   if(!a||!(kg>0)){el.textContent='';return}
   const g=mjGmd(a,kg,$('#mj-d').value);el.innerHTML=g.g!==undefined?'<b style="color:'+(g.g<0?'var(--red)':'#237a3f')+'">'+g.t+'</b>':g.t;
 }
+function mjResumo(){
+  const box=$('#mj-res');if(!box)return;
+  const rows=MJ.items.map(x=>({x,a:byId(S.animais,x.id)})).filter(r=>r.a);
+  if(!rows.length){box.innerHTML='';return}
+  const pes=rows.filter(r=>r.x.kg>0),mud=rows.filter(r=>r.x.para),apt=rows.filter(r=>r.x.apto&&!r.a.apto);
+  const pmS=pes.length?sum(pes,r=>r.x.kg)/pes.length:0;
+  const dest=r=>r.x.para?(r.x.para==='none'?'':r.x.para):(r.a.loteId||'');
+  const ids=[];rows.forEach(r=>{[dest(r),r.x.para?(r.a.loteId||''):dest(r)].forEach(i=>{if(ids.indexOf(i)<0)ids.push(i)})});
+  const tile=(l,v,sub)=>'<div class="stat"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div>';
+  const cards=ids.map(id=>{
+    const l=id?byId(S.lotes,id):null,A=id?animaisDoLote(id):S.animais.filter(a=>!a.loteId);
+    const ent=rows.filter(r=>r.x.para&&dest(r)===id).length,sai=rows.filter(r=>r.x.para&&(r.a.loteId||'')===id).length;
+    const pz=pes.filter(r=>dest(r)===id),pm=pz.length?sum(pz,r=>r.x.kg)/pz.length:0;
+    const atual=A.length?sum(A,a=>{const u=ultimoPeso(a);return u?u.kg:num(a.pesoIn)})/A.length:0;
+    return '<div class="mjl"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b class="n">'+esc(l?l.nome:'Sem lote')+'</b><span class="mut">'+A.length+' cab hoje'+(ent||sai?' → '+(A.length+ent-sai)+' após o manejo':'')+'</span></div>'
+     +'<div class="mg"><div><small>Pesados</small><strong>'+pz.length+'</strong></div><div><small>Peso médio</small><strong>'+(pm?fmt(pm,1):'—')+'</strong></div><div><small>Entraram/saíram</small><strong>'+(ent||sai?'+'+ent+' / −'+sai:'—')+'</strong></div></div>'
+     +'<div class="mut" style="margin-top:6px;font-size:13px">Peso médio atual do lote (último peso de cada animal): <b>'+(atual?fmt(atual,1)+' kg':'—')+'</b></div></div>';
+  }).join('');
+  box.innerHTML='<h3 style="margin:16px 0 0">Resumo do manejo</h3><div class="mjt">'+tile('Lançados',rows.length)+tile('Pesados',pes.length,pmS?'média '+fmt(pmS,1)+' kg':'')+tile('Mudanças de lote',mud.length)+tile('Aptos ao abate',apt.length,'marcados agora')+'</div>'+cards;
+}
 function mjList(){
-  const box=$('#mj-list');if(!box)return;
+  const box=$('#mj-list');if(!box)return;mjResumo();
   $('#mj-n').textContent='('+MJ.items.length+')';
   box.innerHTML=MJ.items.length?MJ.items.slice().reverse().map(it=>{
     const a=byId(S.animais,it.id);if(!a)return '';
@@ -4190,7 +4217,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
 })();
 
 </script>
-<script type="module" src="operacional.js?v=1"></script>
+<script type="module" src="operacional.js?v=2"></script>
 <script type="module" src="vet.js?v=1"></script>
 <script type="module" src="simulacao.js?v=1"></script>
 <script type="module" src="suporte.js?v=1"></script>
