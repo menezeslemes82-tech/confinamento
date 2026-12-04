@@ -625,7 +625,7 @@ const IC={
  mais:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'
 };
 const ico=n=>'<svg class="ic" viewBox="0 0 24 24">'+IC[n]+'</svg>';
-const NAV=[['painel','Painel'],['areas','Pastos e baias'],['lotes','Cadastro de lotes'],['animais','Cadastro de animais'],['manejo','Manejo'],['sanidade','Sanidade'],['nutricao','Nutrição'],['custos','Custo de lote'],['analise','Análise de animais'],['sim','Simulações'],['cobranca','Cobrança por dono'],['venda','Venda'],['config','Ajustes']];
+const NAV=[['painel','Painel'],['areas','Pastos e baias'],['lotes','Lotes'],['animais','Animais'],['manejo','Manejo'],['sanidade','Sanidade'],['nutricao','Nutrição'],['custos','Custo de lote'],['analise','Análise de animais'],['sim','Simulações'],['cobranca','Cobrança por dono'],['venda','Venda'],['config','Ajustes']];
 const NUT=[['insumos','Insumos'],['compras','Compras'],['formulas','Formulações'],['batida','Batida'],['hist','Fornecimento']];
 const nutBar=()=>'<div class="nutbar">'+NUT.map(([id,t])=>'<a href="#'+id+'" class="'+(view===id?'on':'')+'">'+t+'</a>').join('')+'</div>';
 const TABS=[['painel','Painel'],['lotes','Lotes'],['manejo','Manejo'],['nutricao','Nutrição'],['mais','Mais']];
