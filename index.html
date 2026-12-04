@@ -2009,7 +2009,7 @@ function cuExport(){
 /* ===== Relatório da pesagem: GMD, extremos, acima/abaixo da média, comparação com o GMD anterior, peso × GMD ===== */
 function movRelHtml(D,L){
   const l=byId(S.lotes,L),A=ALLA().filter(a=>(a.mov||[]).some(m=>m.d===D&&(m.loteId||'')===(L||'')));
-  return '<h2>Mudança de lote · '+fmtData(D)+'</h2><p class="note">Para: <b>'+esc(l?l.nome:'sem lote')+'</b> · '+A.length+' animal(is)</p><div class="card"><div class="scroll" style="max-height:60vh;overflow:auto"><table><tr><th>Brinco</th><th>Categoria</th><th>Último peso</th></tr>'+A.sort(ordNum).map(a=>{const u=ultimoPeso(a);return '<tr><td><b>'+esc(a.brinco)+'</b></td><td>'+esc(a.cat||'')+'</td><td>'+(u?fmt(u.kg,1)+' kg':'—')+'</td></tr>'}).join('')+'</table></div></div>';
+  return '<h2>Mudança de lote · '+fmtData(D)+'</h2><p class="note">Para: <b>'+esc(l?l.nome:'sem lote')+'</b> · '+A.length+' animal(is)</p><div class="card"><div class="scroll" style="max-height:60vh;overflow:auto"><table><tr><th>Brinco</th><th>Categoria</th><th>Último peso</th></tr>'+A.sort(ordNum).map(a=>{const u=ultimoPeso(a);return '<tr><td><b>'+esc(a.brinco)+'</b></td><td>'+esc(a.cat||'')+'</td><td>'+(u?fmt(u.kg,1)+' kg':'—')+'</td></tr>'}).join('')+'</table></div></div>'+(ALLA().some(x=>(x.pes||[]).some(p=>p.d===D))?'<button class="btn block" style="margin-top:12px" data-act="pesRel" data-d="'+D+'">Ver relatório da pesagem desse dia</button>':'');
 }
 function pesRelDados(D){
   const R=[];
