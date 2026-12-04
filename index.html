@@ -1407,7 +1407,7 @@ const ACT={
     render(false);toast('Dividido: '+ids.map((id,i)=>(area(id)||{}).nome+' '+fmt(kg[i],1)+' kg'+(so>0?' (sobra '+fmt(sb[i],1)+')':'')).join(' · '));
   },
   btSave:()=>btSave(),
-  pesRel:d=>sheet(pesRelHtml(d.d)),pesRelPdf:d=>pesRelPdf(d.d),
+  pesRel:d=>sheet(pesRelHtml(d.d)),movRel:d=>sheet(movRelHtml(d.d,d.l)),pesRelPdf:d=>pesRelPdf(d.d),
   csv:()=>{
     const nome=h=>{const a=area(h.areaId);return a?a.nome:''};
     const L=[['Pasto','Data','Fórmula','kg fornecido','Valor (R$)','Ingredientes']].concat(S.forn.filter(h=>(!fHist||h.areaId===fHist)&&(!fHistF||h.nome===fHistF)).sort((a,b)=>a.data<b.data?-1:1).map(h=>[nome(h),h.data,h.nome,String(h.kg).replace('.',','),String(h.valor).replace('.',','),snapCarregado(h).map(g=>{const i=insumo(g.id);return (i?i.nome:'?')+' '+fmt(g.pct,1)+'%'}).join(' | ')]));
@@ -2007,6 +2007,10 @@ function cuExport(){
 }
 
 /* ===== Relatório da pesagem: GMD, extremos, acima/abaixo da média, comparação com o GMD anterior, peso × GMD ===== */
+function movRelHtml(D,L){
+  const l=byId(S.lotes,L),A=ALLA().filter(a=>(a.mov||[]).some(m=>m.d===D&&(m.loteId||'')===(L||'')));
+  return '<h2>Mudança de lote · '+fmtData(D)+'</h2><p class="note">Para: <b>'+esc(l?l.nome:'sem lote')+'</b> · '+A.length+' animal(is)</p><div class="card"><div class="scroll" style="max-height:60vh;overflow:auto"><table><tr><th>Brinco</th><th>Categoria</th><th>Último peso</th></tr>'+A.sort(ordNum).map(a=>{const u=ultimoPeso(a);return '<tr><td><b>'+esc(a.brinco)+'</b></td><td>'+esc(a.cat||'')+'</td><td>'+(u?fmt(u.kg,1)+' kg':'—')+'</td></tr>'}).join('')+'</table></div></div>';
+}
 function pesRelDados(D){
   const R=[];
   ALLA().forEach(a=>{
@@ -2117,7 +2121,7 @@ VIEWS.manejo=()=>{
   const ev=[];
   S.animais.forEach(a=>{(a.pes||[]).forEach(p=>ev.push({d:p.d,t:'p',k:'Pesagem',lote:'',kg:p.kg}));(a.mov||[]).slice(1).forEach(m=>ev.push({d:m.d,t:'m',k:'Mudança',lote:m.loteId}));if(a.mov&&a.mov.length&&a.mov[0].d&&a.mov.length===1)ev.push({d:a.mov[0].d,t:'m',k:'Mudança',lote:a.mov[0].loteId})});
   const g={};ev.forEach(e=>{const k=e.d+'|'+e.t+'|'+e.lote;g[k]=g[k]||{e,n:0,kg:0};g[k].n++;g[k].kg+=num(e.kg)});
-  const log=Object.values(g).sort((x,y)=>x.e.d<y.e.d?1:-1).slice(0,15).map(x=>{const l=byId(S.lotes,x.e.lote);return '<div class="row"'+(x.e.t==='p'?' data-act="pesRel" data-d="'+x.e.d+'" style="cursor:pointer"':'')+'><div class="g"><b>'+(x.e.t==='p'?'Pesagem · '+x.n+' animais':'Mudança · '+x.n+' animal(is) → '+esc(l?l.nome:'sem lote'))+'</b><span>'+fmtData(x.e.d)+(x.e.t==='p'?' · média '+fmt(x.kg/x.n,1)+' kg · toque para ver o relatório':'')+'</span></div></div>'}).join('');
+  const log=Object.values(g).sort((x,y)=>x.e.d<y.e.d?1:-1).slice(0,15).map(x=>{const l=byId(S.lotes,x.e.lote);return '<div class="row" data-act="'+(x.e.t==='p'?'pesRel':'movRel')+'" data-d="'+x.e.d+'" data-l="'+esc(x.e.lote||'')+'" style="cursor:pointer"><div class="g"><b>'+(x.e.t==='p'?'Pesagem · '+x.n+' animais':'Mudança · '+x.n+' animal(is) → '+esc(l?l.nome:'sem lote'))+'</b><span>'+fmtData(x.e.d)+(x.e.t==='p'?' · média '+fmt(x.kg/x.n,1)+' kg · toque para ver o relatório':' · toque para ver os animais')+'</span></div></div>'}).join('');
   return h+btn+'<div class="card"><h3>Situação dos lotes</h3><div class="scroll"><table><tr><th>Lote</th><th>Cab</th><th>Aptos</th><th>Peso médio</th><th>GMD</th></tr>'+(linhas||'<tr><td colspan="5" class="mut">Sem lotes.</td></tr>')+'</table></div>'+(sl?'<p class="note">'+sl+' animal(is) sem lote.</p>':'')+'</div>'
    +'<div class="card"><h3>Últimos manejos</h3>'+(log?'<div class="contas">'+log+'</div>':'<p class="note">Nenhum manejo registrado ainda.</p>')+'</div>';
 };
