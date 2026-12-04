@@ -614,6 +614,8 @@ const IC={
  cobranca:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>',
  sair:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',
  admin:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
+ vet:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 7v10M7 12h10"/>',
+ vetinfo:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 7v10M7 12h10"/>',
  bloqueios:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  config:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
  mais:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'
@@ -621,7 +623,7 @@ const IC={
 const ico=n=>'<svg class="ic" viewBox="0 0 24 24">'+IC[n]+'</svg>';
 const NAV=[['painel','Painel'],['lotes','Lotes'],['animais','Animais'],['manejo','Manejo'],['venda','Venda'],['analise','Análise de animais'],['sim','Simulação'],['custos','Custos do lote'],['cobranca','Cobrança por dono'],['sanidade','Sanidade'],['batida','Batida'],['hist','Fornecimento'],['formulas','Formulações'],['insumos','Insumos'],['compras','Compras'],['areas','Pastos e baias'],['config','Ajustes']];
 const TABS=[['painel','Painel'],['lotes','Lotes'],['batida','Batida'],['insumos','Insumos'],['mais','Mais']];
-const MAIS=['bloqueios','animais','manejo','venda','analise','sim','custos','cobranca','sanidade','hist','formulas','compras','areas','config'];
+const MAIS=['vetinfo','bloqueios','animais','manejo','venda','analise','sim','custos','cobranca','sanidade','hist','formulas','compras','areas','config'];
 const TITULOS={admin:'Administração',painel:'Painel',lotes:'Lotes',animais:'Animais',manejo:'Manejo',venda:'Venda',analise:'Análise de animais',sim:'Simulação',custos:'Custos do lote',cobranca:'Cobrança por proprietário',sanidade:'Sanidade',batida:'Batida',hist:'Histórico de fornecimento',formulas:'Formulações',insumos:'Lista de insumos',compras:'Compra de insumos',areas:'Pastos e baias',config:'Ajustes',mais:'Mais'};
 let view='painel',deferredInstall=null,BT=null,FD=null,fHist='',fHistF='',fAn='',fSel=false;
 
@@ -632,9 +634,9 @@ function chrome(){
   const adm=isSuper()&&!FAZ_ABERTA;
   document.body.classList.toggle('adm',adm);
   const sair=(FAZ_ABERTA?'<a href="#" data-act="admVoltar" class="side-out">← Voltar à administração</a>':'')+(FB.on?'<a href="#" data-act="logout" class="side-out">'+ico('sair')+'Sair</a>':'');
-  const nav=adm?[['admin','Clientes']]:NAV.concat(isVet()?[['bloqueios','Bloqueios']]:[]);
+  const nav=adm?[['admin','Clientes']]:(isVet()?[['vet','Painel do veterinário']].concat(NAV,[['bloqueios','Bloqueios']]):NAV.concat([['vetinfo','Do veterinário']]));
   $('#side').innerHTML='<div class="brand"><img src="'+((!adm&&S.cfg.logo)||ICON192)+'" alt="" style="'+((!adm&&S.cfg.logo)?'background:#fff;object-fit:contain;padding:2px':'')+'">'+((!adm&&S.cfg.logo)?esc(S.cfg.fazenda):'Confina Pro')+'</div>'+nav.map(([id,t])=>'<a href="#'+id+'" class="'+(view===id?'on':'')+'">'+ico(id==='admin'?'admin':id)+t+(id==='admin'&&pend()?'<span class="nav-b">'+pend()+'</span>':'')+'</a>').join('')+(adm?'':appBtn())+sair;
-  $('#tabs').innerHTML=adm?'':TABS.map(([id,t])=>{const on=view===id||(id==='mais'&&(MAIS.includes(view)||view==='mais'));return '<a href="#'+id+'" class="'+(on?'on':'')+'">'+ico(id)+t+'</a>'}).join('');
+  $('#tabs').innerHTML=adm?'':(isVet()?[['vet','Veterinário']].concat(TABS.slice(1)):TABS).map(([id,t])=>{const on=view===id||(id==='mais'&&(MAIS.includes(view)||view==='mais'));return '<a href="#'+id+'" class="'+(on?'on':'')+'">'+ico(id)+t+'</a>'}).join('');
   const fzLogo=(!adm&&S.cfg.logo)||'';
   $('#top').innerHTML='<img class="logo'+(fzLogo?' fz':'')+'" src="'+(fzLogo||ICON192)+'" alt=""><div><h1>'+esc(adm?'Administração':(TITULOS[view]||''))+'</h1><small>'+esc(adm?'Aimex · clientes e acessos':S.cfg.fazenda)+'</small></div><div class="sp"></div><div class="net'+(navigator.onLine?'':' off')+'"><i></i><span class="nl">'+netLabel()+'</span></div>'+(FAZ_ABERTA?'<button class="topout" data-act="admVoltar">← Admin</button>':(FB.on?'<button class="topout" data-act="logout">Sair</button>':''));
 }
@@ -899,7 +901,7 @@ VIEWS.admin=()=>{
   return h+'<p class="note">Liberar dá acesso imediato (o cliente vê a tela mudar sozinho). Cada cliente enxerga só os dados da própria fazenda.</p>';
 };
 
-VIEWS.mais=()=>'<div class="card">'+([]).concat([['animais','Animais','Cadastro individual por brinco'],['manejo','Manejo','Pesagem e mudança de lote'],['venda','Venda','Pesagem no curral e frigorífico'],['analise','Análise de animais','Custo, ganho e ficha de qualquer animal'],['sim','Simulação','Projete fases, custo, @ produzida e resultado'],['custos','Custos do lote','Ração rateada pelo peso do animal'],['cobranca','Cobrança por proprietário','Nutrição de cada dono, por ingrediente'],['sanidade','Sanidade','Vacinas e tratamentos, por lote ou animal'],['hist','Histórico de fornecimento','O que foi dado em cada pasto'],['formulas','Formulações','Receitas, custo e nutrientes'],['compras','Compra de insumos','Entradas de matéria-prima'],['areas','Pastos e baias','Áreas cadastradas'],['config','Ajustes','Listas, conta e instalação']]).concat(isVet()?[['bloqueios','Bloqueios','O que o usuário não pode alterar']]:[]).map(([id,t,s])=>'<a class="row" href="#'+id+'"><div class="g"><b>'+t+'</b><span>'+s+'</span></div>'+ico(id)+'</a>').join('')+'</div>';
+VIEWS.mais=()=>'<div class="card">'+([]).concat([['animais','Animais','Cadastro individual por brinco'],['manejo','Manejo','Pesagem e mudança de lote'],['venda','Venda','Pesagem no curral e frigorífico'],['analise','Análise de animais','Custo, ganho e ficha de qualquer animal'],['sim','Simulação','Projete fases, custo, @ produzida e resultado'],['custos','Custos do lote','Ração rateada pelo peso do animal'],['cobranca','Cobrança por proprietário','Nutrição de cada dono, por ingrediente'],['sanidade','Sanidade','Vacinas e tratamentos, por lote ou animal'],['hist','Histórico de fornecimento','O que foi dado em cada pasto'],['formulas','Formulações','Receitas, custo e nutrientes'],['compras','Compra de insumos','Entradas de matéria-prima'],['areas','Pastos e baias','Áreas cadastradas'],['config','Ajustes','Listas, conta e instalação']]).concat(isVet()?[['bloqueios','Bloqueios','O que o usuário não pode alterar'],['painel','Visão do proprietário','Painel como o usuário vê']]:[['vetinfo','Do veterinário','Recomendações, protocolo e visitas']]).map(([id,t,s])=>'<a class="row" href="#'+id+'"><div class="g"><b>'+t+'</b><span>'+s+'</span></div>'+ico(id)+'</a>').join('')+'</div>';
 
 VIEWS.config=()=>{
   const L=S.cfg.listas,ad=isOwner(),ta=(k,t)=>'<label>'+t+' (um por linha)</label><textarea id="ls-'+k+'" rows="6" '+(ad?'':'disabled')+'>'+esc((L[k]||[]).join('\n'))+'</textarea>';
@@ -1477,7 +1479,7 @@ const ACT={
   },
   admAbrir:d=>{
     if(!isSuper())return;
-    FAZ_ABERTA=d.fid;location.hash='#painel';startSync();render(true);
+    FAZ_ABERTA=d.fid;location.hash='#vet';startSync();render(true);
   },
   admVoltar:()=>{
     if(!isSuper())return;
@@ -1588,7 +1590,7 @@ function vdRotulos(){
 function render(top){PHC.clear();
   if(!S)return;
   try{vdRotulos()}catch(e){}
-  const h=(location.hash||'#painel').slice(1);
+  const h=(location.hash||((isVet()&&!(isSuper()&&!FAZ_ABERTA))?'#vet':'#painel')).slice(1);
   const novo=(isSuper()&&!FAZ_ABERTA)?'admin':(VIEWS[h]?h:'painel');
   if(novo!==view)top=true;
   view=novo;
@@ -3955,6 +3957,7 @@ function docsOf(){
   m.set('cfg/main',S.cfg);
   COLS.forEach(c=>(S[c]||[]).concat(c==='animais'?(S.vend||[]):[]).forEach(o=>{if(!o.id)o.id=uid();m.set(c+'/'+o.id,o)}));
   ((S.op&&S.op.docs)||[]).forEach(o=>{if(o&&o.id)m.set('cfg/'+o.id,o)}); /* custo operacional (operacional.js) */
+  ((S.vt&&S.vt.docs)||[]).forEach(o=>{if(o&&o.id)m.set('cfg/'+o.id,o)}); /* painel do veterinário (vet.js) */
   return m;
 }
 function flush(){
@@ -3975,6 +3978,7 @@ function rebuild(){
   S={v:3,cfg,areas:vals('areas').sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR',{numeric:true})),lotes:vals('lotes'),animais:vals('animais').filter(a=>!a.venda),vend:vals('animais').filter(a=>a.venda),insumos:vals('insumos').sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')),
      compras:vals('compras'),formulas:vals('formulas').sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')),batidas:vals('batidas'),forn:vals('forn'),san:vals('san')};
   S.op={docs:[...SYNC.remote.cfg.entries()].filter(([k])=>k.indexOf('op_')===0).map(([,v])=>v)};
+  S.vt={docs:[...SYNC.remote.cfg.entries()].filter(([k])=>k.indexOf('vt')===0).map(([,v])=>v)};
 }
 function goReady(seeded){
   clearTimeout(SYNC.timer);FB.ready=true;
@@ -4176,7 +4180,7 @@ async function enviarChamado(o){
   ks.slice(0,Math.max(0,ks.length-5)).forEach(k=>{up['chamados.'+k]=FS.deleteField()});
   await FS.updateDoc(ref,up);return id;
 }
-window.TIP={get S(){return S},diagSuporte,enviarChamado,chamados:()=>(CONTA&&CONTA.chamados)||{},getToken:()=>(FB.on&&FB.user&&FB.user.getIdToken)?FB.user.getIdToken():Promise.resolve(''),custoAnimais:custoAnimaisSim,save,render,toast,sheet,closeModal,fld,selF,kv,head,esc,brl,fmt,fmtData,hoje,addDias,diffDias,num,impNum,r2,uid,sum,ALLA,SAN,VIEWS,ACT,FORMS,TITULOS,ico,ivNoLote,pontosPeso,pdfNovo,isAdmin:isSuper,opDia:()=>num(S.cfg.opDia)};
+window.TIP={get S(){return S},diagSuporte,enviarChamado,chamados:()=>(CONTA&&CONTA.chamados)||{},getToken:()=>(FB.on&&FB.user&&FB.user.getIdToken)?FB.user.getIdToken():Promise.resolve(''),custoAnimais:custoAnimaisSim,save,render,toast,sheet,closeModal,fld,selF,kv,head,esc,brl,fmt,fmtData,hoje,addDias,diffDias,num,impNum,r2,uid,sum,ALLA,SAN,VIEWS,ACT,FORMS,TITULOS,ico,ivNoLote,pontosPeso,pdfNovo,isAdmin:isSuper,isVet,lotePresente,opDia:()=>num(S.cfg.opDia)};
 boot();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
@@ -4187,6 +4191,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
 
 </script>
 <script type="module" src="operacional.js?v=1"></script>
+<script type="module" src="vet.js?v=1"></script>
 <script type="module" src="simulacao.js?v=1"></script>
 <script type="module" src="suporte.js?v=1"></script>
 </body>
