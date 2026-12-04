@@ -217,7 +217,7 @@
   VIEWS.vetinfo = () => {
     const P = pend(), pr = of('p').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), vs = of('v').sort((a, b) => a.data < b.data ? 1 : -1).slice(0, 8);
     const row = l => { const [s, c] = stLemb(l); return '<div class="row" style="cursor:default"><div class="g"><b>' + esc(l.titulo) + (l.prior === 'alta' ? ' ❗' : '') + '</b><span>' + (l.texto ? esc(l.texto) + '<br>' : '') + (l.data ? 'Prazo ' + fmtData(l.data) : 'sem prazo') + (l.loteId ? ' · ' + esc(nomeLote(l.loteId)) : '') + '</span></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><span class="b ' + c + '">' + s + '</span><button class="btn sm" data-act="vtFeito" data-id="' + l.id + '">Feito</button></div></div>'; };
-    return head('Do veterinário', 'Recomendações, protocolo e visitas')
+    return head('Recomendações veterinárias', 'Lembretes, protocolo e visitas do veterinário')
       + '<div class="card"><h3 style="margin:0 0 4px">Lembretes (' + P.length + ')</h3>' + (P.length ? P.map(row).join('') : '<p class="note">Nenhum lembrete pendente.</p>') + '</div>'
       + (pr.length ? '<div class="card" style="margin-top:12px"><h3 style="margin:0 0 4px">Protocolo sanitário</h3>' + pr.map(p => '<p style="margin:10px 0 2px"><b>' + esc(p.nome) + '</b> <span class="note">· ' + esc(p.cat || 'Geral') + '</span></p>' + (p.etapas || []).slice().sort((a, b) => num(a.dia) - num(b.dia)).map(e => '<div class="note" style="margin:2px 0">D' + (num(e.dia) >= 0 ? '+' : '') + num(e.dia) + ' · ' + esc(e.acao || '') + (e.produto ? ' — ' + esc(e.produto) : '') + (e.dose ? ' (' + esc(e.dose) + (e.via ? ', ' + esc(e.via.toLowerCase()) : '') + ')' : '') + '</div>').join('')).join('') + '</div>' : '')
       + (vs.length ? '<div class="card" style="margin-top:12px"><h3 style="margin:0 0 4px">Últimas visitas</h3>' + vs.map(v => '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>' + fmtData(v.data) + (v.loteId ? ' · ' + esc(nomeLote(v.loteId)) : '') + '</b>' + (v.achados ? '<div class="note" style="margin:4px 0 0">Encontrado: ' + esc(v.achados) + '</div>' : '') + (v.recomend ? '<div class="note" style="margin:4px 0 0">Recomendação: ' + esc(v.recomend) + '</div>' : '') + (v.proxima ? '<div class="note" style="margin:4px 0 0">Próxima visita: ' + fmtData(v.proxima) + '</div>' : '') + '</div>').join('') + '</div>' : '');
@@ -257,6 +257,6 @@
     if (e.target && e.target.id === 'va-l') { const l = lotes().find(x => x.id === e.target.value), di = $('va-d'); if (l && di && l.inicio) di.value = l.inicio; }
   });
 
-  T.TITULOS.vet = 'Gestão veterinária'; T.TITULOS.vetinfo = 'Do veterinário';
+  T.TITULOS.vet = 'Gestão veterinária'; T.TITULOS.vetinfo = 'Recomendações veterinárias';
   T.render(false);
 })();
