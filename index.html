@@ -2276,7 +2276,7 @@ function mManejo(){
    +'<div id="mj-g" class="mut" style="margin:2px 0 4px;min-height:18px"></div>'
    +'<label style="display:flex;gap:10px;align-items:center;margin:0 0 10px;font-weight:600"><input type="checkbox" id="mj-ap" style="width:22px;height:22px"> Apto ao abate</label>'
    +'<button type="button" class="btn block" data-act="mjAdd" id="mj-add">Adicionar pesagem</button>'
-   +'<h3 style="margin:14px 0 4px">Animais lançados <span id="mj-n" class="mut"></span></h3><div id="mj-list"></div><div id="mj-res"></div>'
+   +'<div id="mj-res"></div><h3 style="margin:14px 0 4px">Animais lançados <span id="mj-n" class="mut"></span></h3><div id="mj-list"></div>'
    +'<button type="button" class="btn block" style="margin-top:10px;background:#1f6b3a" data-act="mjFim">Finalizar manejo</button>'
    +'<button type="button" class="btn line block" style="margin-top:8px" data-act="close">Continuar depois (mantém os lançados)</button></div>');
   mjList();if(MJ.sel)mjPick(MJ.sel,true);
@@ -2326,7 +2326,7 @@ function mjResumo(){
     return '<tr><td>'+nome(id)+'</td><td>'+lz.length+'</td><td>'+pz.length+'</td><td>'+(pm?fmt(pm,1):'—')+'</td><td>'+(gmM!=null?fmt(gmM,3):'—')+'</td><td>'+(gL?fmt(gL.g,3):'—')+'</td></tr>';
   };
   const lo=id=>{const gL=gmdLoteAcum(id);return '<tr class="o"><td>'+nome(id)+' <i>origem</i></td><td>—</td><td>—</td><td>—</td><td>—</td><td>'+(gL?fmt(gL.g,3):'—')+'</td></tr>'};
-  box.innerHTML='<div class="mjl" style="margin-top:14px"><b style="font-size:15px">Resumo do manejo</b><div class="mut" style="font-size:12px;margin:2px 0 6px">'+rows.length+' lançados · '+pes.length+' pesados'+(pmS?' (média '+fmt(pmS,1)+' kg)':'')+' · '+mud.length+' mudanças · '+apt.length+' aptos</div>'
+  box.innerHTML='<div class="mjl" style="margin:14px 0 0"><b style="font-size:15px">Resumo do manejo</b><div class="mut" style="font-size:12px;margin:2px 0 6px">'+rows.length+' lançados · '+pes.length+' pesados'+(pmS?' (média '+fmt(pmS,1)+' kg)':'')+' · '+mud.length+' mudanças · '+apt.length+' aptos</div>'
    +'<div class="scroll"><table class="mjtb"><tr><th>Lote</th><th>Passou</th><th>Pesados</th><th>Peso médio</th><th>GMD manejo</th><th>GMD geral</th></tr>'+dst.map(lin).join('')+soOrg.map(lo).join('')+'</table></div></div>';
 }
 function mjList(){
