@@ -52,7 +52,7 @@
     if (!vet()) return '<div class="card empty">Acesso restrito ao veterinário.</div>';
     const chips = '<div class="chips">' + TABSV.map(([id, t]) => '<button class="chip ' + (F.tab === id ? 'on' : '') + '" data-act="vtTab" data-id="' + id + '">' + t + (id === 'lemb' && pend().length ? ' (' + pend().length + ')' : '') + '</button>').join('') + '</div>';
     const body = { resumo: vResumo, prot: vProt, lemb: vLemb, visi: vVisi, ocor: vOcor }[F.tab]();
-    return topo('vet') + head('Gestão veterinária', esc(fz())) + chips + body;
+    return head('Gestão veterinária', esc(fz())) + chips + body;
   };
 
   function vResumo() {
@@ -226,7 +226,7 @@
   /* ---------- painel: cartões no topo ---------- */
   const painel0 = VIEWS.painel;
   VIEWS.painel = () => {
-    if (vet()) return topo('dono') + painel0();
+    if (vet()) return painel0();
     const P = pend();
     const card = P.length ? '<div class="card" style="margin-bottom:12px;border-color:#F59E0B"><div class="row" style="border:0;padding:0" onclick="location.hash=\'#vetinfo\'"><div class="g"><b>Recomendações do veterinário (' + P.length + ')</b><span>' + esc(P[0].titulo) + (P.length > 1 ? ' e mais ' + (P.length - 1) : '') + '</span></div><span class="b warn">Ver</span></div></div>' : '';
     return card + painel0();
