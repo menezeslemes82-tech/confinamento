@@ -1,4 +1,4 @@
-/* ===== Suporte com IA — módulo separado do AIMEX Confinamento =====
+/* ===== Suporte com IA — módulo separado do Confina Pro =====
    Só LÊ os dados (fatos resumidos) e pergunta ao servidor (/api/pergunta). Não altera nada. */
 (function () {
   'use strict';
@@ -74,10 +74,10 @@
     const rel = { gerado: new Date().toISOString(), conversa: CH, diagnostico: T.diagSuporte(ult ? ult.t : ''), dadosCompletos: null };
     const nome = 'suporte-' + (T.S.cfg && T.S.cfg.fazenda ? String(T.S.cfg.fazenda).toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'fazenda') + '-' + T.hoje() + '.json';
     const blob = new Blob([JSON.stringify(rel, null, 1)], { type: 'application/json' });
-    const resumo = 'Suporte AIMEX Confinamento' + (ult ? '\nDúvida: ' + ult.t : '') + '\n(segue o arquivo do diagnóstico)';
+    const resumo = 'Suporte Confina Pro' + (ult ? '\nDúvida: ' + ult.t : '') + '\n(segue o arquivo do diagnóstico)';
     try {
       const f = new File([blob], nome, { type: 'application/json' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Suporte AIMEX Confinamento', text: resumo }); return; }
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Suporte Confina Pro', text: resumo }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); a.remove();
     toast('Arquivo baixado. Envie para o suporte pelo WhatsApp.');
