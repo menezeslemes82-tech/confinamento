@@ -2262,12 +2262,14 @@ function mjGmd(a,kg,d){
   const dias=diffDias(ref.d,d);if(dias<=0)return {t:'data igual ou anterior à última pesagem'};
   const g=(kg-ref.kg)/dias;return {g,t:'GMD '+fmt(g,3)+' kg/dia · '+(kg>=ref.kg?'+':'')+fmt(kg-ref.kg,1)+' kg em '+dias+' d'};
 }
+function gmdAcum(a){const P=pontosPeso(a);if(P.length<2)return null;const f=P[0],l=P[P.length-1],d=diffDias(f.d,l.d);return d>0?(l.kg-f.kg)/d:null}
+function gmdLoteAcum(id){const G=(id?animaisDoLote(id):S.animais.filter(a=>!a.loteId)).map(gmdAcum).filter(g=>g!=null);return G.length?{g:sum(G,x=>x)/G.length,n:G.length}:null}
 function mManejo(){
   if(!MJ.data)MJ.data=hoje();
   const lt=[['','Manter no lote atual'],['none','Sem lote']].concat(S.lotes.map(l=>[l.id,l.nome]));
-  sheet('<style>#sheet .mjw #mj-b,#sheet .mjw #mj-k{font-size:22px;font-weight:700;padding:14px 12px}#sheet .mjw #mj-card{font-size:16px;line-height:1.5;background:#fff8e8;border-left:5px solid var(--amber)}#sheet .mjw #mj-g{font-size:16px}#sheet .mjw .mjt{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}#sheet .mjw .mjl{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--card)}#sheet .mjw .mjl b.n{font-size:18px}#sheet .mjw .mjl .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}#sheet .mjw .mjl .mg div{background:var(--bg);border-radius:10px;padding:8px 4px}#sheet .mjw .mjl .mg small{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:700}#sheet .mjw .mjl .mg strong{font-size:20px;font-variant-numeric:tabular-nums}</style><h2>Manejo</h2><div class="mjw">'
-   +fld('mj-d','Data da pesagem (vale para todos os animais)',MJ.data,{type:'date'})
-   +'<div style="margin-top:8px"><label for="mj-b">Número do animal</label><input id="mj-b" type="text" inputmode="text" autocomplete="off" placeholder="Digite o brinco e toque Enter"></div>'
+  sheet('<style>#sheet .mjw #mj-k{font-size:22px;font-weight:700;padding:14px 12px}#sheet .mjw #mj-b,#sheet .mjw #mj-d{font-size:17px;font-weight:700;padding:10px 10px}#sheet .mjw .mjtop{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;align-items:end}#sheet .mjw .mjtop label{font-size:11px}#sheet .mjw #mj-card{font-size:16px;line-height:1.5;background:#fff8e8;border-left:5px solid var(--amber)}#sheet .mjw #mj-g{font-size:16px}#sheet .mjw .mjt{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}#sheet .mjw .mjl{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--card)}#sheet .mjw .mjl b.n{font-size:18px}#sheet .mjw .mjl .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}#sheet .mjw .mjl .mg div{background:var(--bg);border-radius:10px;padding:8px 4px}#sheet .mjw .mjl .mg small{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:700}#sheet .mjw .mjl .mg strong{font-size:20px;font-variant-numeric:tabular-nums}</style><h2>Manejo</h2><div class="mjw">'
+   +'<div class="mjtop">'+fld('mj-d','Data da pesagem',MJ.data,{type:'date'})
+   +'<div><label for="mj-b">Número do animal</label><input id="mj-b" type="text" inputmode="text" autocomplete="off" placeholder="Brinco + Enter"></div></div>'
    +'<div id="mj-sug" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"></div>'
    +'<div id="mj-card" class="card" style="margin:6px 0;display:none"></div>'
    +'<div class="cfgrow">'+fld('mj-k','Peso (kg)','')+selF('mj-p','Mudar de lote (opcional)',lt,'')+'</div>'
@@ -2292,7 +2294,8 @@ function mjPick(id,keep){
   MJ.sel=a.id;
   const l=byId(S.lotes,a.loteId),u=pontosPeso(a).filter(x=>x.d<=(MJ.data||hoje())).pop()||pontosPeso(a).pop();
   const c=$('#mj-card');c.style.display='';
-  c.innerHTML='<b style="font-size:18px">'+esc(a.brinco)+'</b> <span class="mut">'+esc(a.cat||catSugerida(a.sexo,idadeMeses(a.nasc))||'')+'</span><br>Lote: <b>'+esc(l?l.nome:'sem lote')+'</b><br>Último peso: <b>'+(u?fmt(u.kg,1)+' kg</b> em '+fmtData(u.d):'—</b>');
+  c.innerHTML='<b style="font-size:18px">'+esc(a.brinco)+'</b> <span class="mut">'+esc(a.cat||catSugerida(a.sexo,idadeMeses(a.nasc))||'')+'</span><br>Lote: <b>'+esc(l?l.nome:'sem lote')+'</b><br>Último peso: <b>'+(u?fmt(u.kg,1)+' kg</b> em '+fmtData(u.d):'—</b>')
+   +(()=>{const ga=gmdAcum(a),gl=gmdLoteAcum(a.loteId||'');return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><div style="background:#fff;border-radius:10px;padding:6px 8px"><small class="mut">GMD do animal</small><br><b style="font-size:18px">'+(ga!=null?fmt(ga,3)+' kg/dia':'—')+'</b></div><div style="background:#fff;border-radius:10px;padding:6px 8px"><small class="mut">GMD do lote</small><br><b style="font-size:18px">'+(gl?fmt(gl.g,3)+' kg/dia':'—')+'</b></div></div>'})();
   const it=MJ.items.find(x=>x.id===a.id);
   if(!keep||it){$('#mj-k').value=it&&it.kg?String(it.kg).replace('.',','):'';$('#mj-p').value=it?it.para||'':''}
   $('#mj-ap').checked=it&&it.apto!==undefined?!!it.apto:!!a.apto;
@@ -2319,9 +2322,10 @@ function mjResumo(){
     const l=id?byId(S.lotes,id):null,A=id?animaisDoLote(id):S.animais.filter(a=>!a.loteId);
     const ent=rows.filter(r=>r.x.para&&dest(r)===id).length,sai=rows.filter(r=>r.x.para&&(r.a.loteId||'')===id).length;
     const pz=pes.filter(r=>dest(r)===id),pm=pz.length?sum(pz,r=>r.x.kg)/pz.length:0;
+    const lz=rows.filter(r=>dest(r)===id),gm=pz.map(r=>mjGmd(r.a,r.x.kg,MJ.data).g).filter(g=>g!==undefined),gmM=gm.length?sum(gm,x=>x)/gm.length:null,gL=gmdLoteAcum(id);
     const atual=A.length?sum(A,a=>{const u=ultimoPeso(a);return u?u.kg:num(a.pesoIn)})/A.length:0;
     return '<div class="mjl"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b class="n">'+esc(l?l.nome:'Sem lote')+'</b><span class="mut">'+A.length+' cab hoje'+(ent||sai?' → '+(A.length+ent-sai)+' após o manejo':'')+'</span></div>'
-     +'<div class="mg"><div><small>Pesados</small><strong>'+pz.length+'</strong></div><div><small>Peso médio</small><strong>'+(pm?fmt(pm,1):'—')+'</strong></div><div><small>Entraram/saíram</small><strong>'+(ent||sai?'+'+ent+' / −'+sai:'—')+'</strong></div></div>'
+     +'<div class="mg"><div><small>Passaram</small><strong>'+lz.length+'</strong></div><div><small>Pesados</small><strong>'+pz.length+'</strong></div><div><small>Peso médio</small><strong>'+(pm?fmt(pm,1):'—')+'</strong></div><div><small>GMD manejo</small><strong>'+(gmM!=null?fmt(gmM,3):'—')+'</strong></div><div><small>GMD geral lote</small><strong>'+(gL?fmt(gL.g,3):'—')+'</strong></div><div><small>Entr./saíram</small><strong>'+(ent||sai?'+'+ent+' / −'+sai:'—')+'</strong></div></div>'
      +'<div class="mut" style="margin-top:6px;font-size:13px">Peso médio atual do lote (último peso de cada animal): <b>'+(atual?fmt(atual,1)+' kg':'—')+'</b></div></div>';
   }).join('');
   box.innerHTML='<h3 style="margin:16px 0 0">Resumo do manejo</h3><div class="mjt">'+tile('Lançados',rows.length)+tile('Pesados',pes.length,pmS?'média '+fmt(pmS,1)+' kg':'')+tile('Mudanças de lote',mud.length)+tile('Aptos ao abate',apt.length,'marcados agora')+'</div>'+cards;
