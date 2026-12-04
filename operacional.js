@@ -156,7 +156,7 @@
   const legenda = items => '<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--mut)">' + items.map(i => '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:' + i.c + ';margin-right:4px"></i>' + esc(i.n) + '</span>').join('') + '</div>';
 
   /* ---------- barra dos 3 setores ---------- */
-  const SET = [['geral', 'Painel geral'], ['painel', 'Confinamento', 'Nutrição e sanidade'], ['op', 'Operacional'], ['sim', 'Simulação'], ['sup', 'Suporte']];
+  const SET = [['geral', 'Painel geral'], ['painel', 'Confinamento', 'Nutrição e sanidade'], ['op', 'Operacional'], ['sim', 'Simulação']];
   const setorDe = v => v === 'geral' ? 'geral' : v === 'op' ? 'op' : v === 'sim' ? 'sim' : v === 'sup' ? 'sup' : v === 'vet' ? 'vet' : v === 'vetinfo' ? 'vetinfo' : 'painel';
   function bar(view) {
     const vw = document.getElementById('view'); if (!vw) return;
