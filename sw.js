@@ -1,6 +1,8 @@
 // Service worker: rede primeiro, cache como reserva (funciona sem internet e atualiza sozinho ao subir arquivos novos)
-const V = 'confinamento-v1';
-const SHELL = ['./', 'manejo', 'gestao', 'index.html', 'operacional.js', 'simulacao.js', 'suporte.js', 'vet.js'];
+const V = 'confinamento-v2';
+const SHELL = ['./', 'manejo', 'gestao', 'index.html', 'operacional.js', 'simulacao.js', 'suporte.js', 'vet.js',
+  // módulos do Firebase: guardados na instalação para o app abrir sem internet logo na primeira vez
+  'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js', 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js', 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => Promise.allSettled(SHELL.map(u => c.add(u)))).then(() => self.skipWaiting()));
