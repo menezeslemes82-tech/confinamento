@@ -664,7 +664,21 @@ const delBtn=(k,id)=>isOwner()?'<button type="button" class="btn line block" sty
 const head=(t,sub,btn)=>'<div class="pgh"><div><h2>'+t+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(btn||'')+'</div>';
 
 function isStandalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
-function appBtn(){return isStandalone()?'':'<a href="#" data-act="install" class="side-app" style="margin-top:10px;background:rgba(255,255,255,.12)">'+ico('baixar')+'Baixar app</a>'}
+function appBtn(){return '<a href="#" data-act="apps" class="side-app" style="margin-top:10px;background:rgba(255,255,255,.12)">'+ico('baixar')+'Baixar apps</a>'}
+function appsSheet(){
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const L=[['','Confina Pro Gestão','Painel completo: lotes, animais, nutrição, custos, simulações e cobrança. Ideal para computador e tablet.','/'],['manejo','Confina Pro Manejo','Para o celular no curral e no trato: trato do dia, batida, pesagem/manejo, leitura de cocho e consulta de lotes.','/manejo']];
+  const card=([m,nome,desc,path])=>{
+    const aqui=MODE===m,url=location.origin+path;
+    let acao;
+    if(aqui&&isStandalone())acao='<p class="note" style="margin:0">✓ Instalado neste aparelho.</p>';
+    else if(aqui&&deferredInstall)acao='<button type="button" class="btn block" data-act="install">Baixar '+nome+'</button>';
+    else if(aqui)acao='<p class="note" style="margin:0">'+(ios?'No <b>Safari</b>: <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.':'No <b>Chrome</b>: menu <b>⋮</b> → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).')+'</p>';
+    else acao='<a class="btn block" style="text-align:center;text-decoration:none" href="'+url+'" target="_blank" rel="noopener">Abrir para baixar</a><p class="note" style="margin:6px 0 0">Vai abrir o '+nome+'. Lá, '+(ios?'use <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>':'toque no menu <b>⋮</b> → <b>Instalar app</b>')+'.</p>';
+    return '<div class="card" style="margin:10px 0"><b style="font-size:16px">'+nome+'</b>'+(aqui?' <span class="b ok">você está aqui</span>':'')+'<p class="note" style="margin:4px 0 10px">'+desc+'</p>'+acao+'</div>';
+  };
+  return '<h2>Baixar apps</h2><p class="note">Escolha qual aplicativo instalar. Os dois usam o mesmo login e os mesmos dados.</p>'+L.map(card).join('');
+}
 function appCard(){
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
   let body;
@@ -672,7 +686,7 @@ function appCard(){
   else if(deferredInstall)body='<p class="note" style="margin:0 0 10px">Instale o '+'Confina Pro'+' na tela inicial do celular ou no computador. Abre em tela cheia, como um aplicativo, e funciona sem internet.</p><button class="btn block" data-act="install">Baixar app</button>';
   else if(ios)body='<p class="note" style="margin:0">No iPhone/iPad: abra este endereço no <b>Safari</b>, toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.</p>';
   else body='<p class="note" style="margin:0 0 10px">Para instalar: no <b>Chrome</b> toque no menu <b>⋮</b> e em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>). No computador, use o ícone de instalar na barra de endereço.</p><button class="btn line block" data-act="install">Tentar instalar</button>';
-  return '<div class="card"><h3>Baixar app</h3><div style="margin-top:8px">'+body+'</div></div>';
+  return '<div class="card"><h3>Baixar app</h3><div style="margin-top:8px">'+body+'<button type="button" class="btn line block" style="margin-top:10px" data-act="apps">Ver os dois aplicativos</button></div></div>';
 }
 /* ================= telas ================= */
 const VIEWS={};
@@ -914,7 +928,7 @@ VIEWS.admin=()=>{
 };
 
 VIEWS.nutricao=()=>'<div class="card">'+[['insumos','Insumos','Lista de matérias-primas e preços'],['compras','Compras','Entradas de insumos'],['formulas','Formulações','Receitas, custo e nutrientes'],['plano','Plano de trato','Dieta e tratos de cada lote (definido pelo veterinário)'],['batida','Batida','Fabricar a ração e lançar o fornecimento'],['hist','Fornecimento','O que foi dado em cada pasto']].map(([id,t,x])=>'<a class="row" href="#'+id+'"><div class="g"><b>'+t+'</b><span>'+x+'</span></div>'+ico(id==='hist'?'insumos':id)+'</a>').join('')+'</div>';
-VIEWS.mais=()=>'<div class="card">'+([]).concat([['animais','Animais','Cadastro individual por brinco'],['venda','Venda','Pesagem no curral e frigorífico'],['analise','Análise de animais','Custo, ganho e ficha de qualquer animal'],['sim','Simulação','Projete fases, custo, @ produzida e resultado'],['custos','Custos do lote','Ração rateada pelo peso do animal'],['cobranca','Cobrança por proprietário','Nutrição de cada dono, por ingrediente'],['sanidade','Sanidade','Vacinas e tratamentos, por lote ou animal'],['cocho','Leitura de cocho','Nota 1 a 3 e ajuste do trato'],['nutricao','Nutrição','Insumos, compras, formulações, batida e fornecimento'],['areas','Pastos e baias','Áreas cadastradas'],['config','Ajustes','Listas, conta e instalação']]).concat(isVet()?[['bloqueios','Bloqueios','O que o usuário não pode alterar'],['painel','Visão do proprietário','Painel como o usuário vê']]:[['vetinfo','Recomendações veterinárias','Lembretes, protocolo e visitas']]).map(([id,t,s])=>'<a class="row" href="#'+id+'"><div class="g"><b>'+t+'</b><span>'+s+'</span></div>'+ico(id)+'</a>').join('')+'</div>';
+VIEWS.mais=()=>'<div class="card">'+([]).concat([['animais','Animais','Cadastro individual por brinco'],['venda','Venda','Pesagem no curral e frigorífico'],['analise','Análise de animais','Custo, ganho e ficha de qualquer animal'],['sim','Simulação','Projete fases, custo, @ produzida e resultado'],['custos','Custos do lote','Ração rateada pelo peso do animal'],['cobranca','Cobrança por proprietário','Nutrição de cada dono, por ingrediente'],['sanidade','Sanidade','Vacinas e tratamentos, por lote ou animal'],['cocho','Leitura de cocho','Nota 1 a 3 e ajuste do trato'],['nutricao','Nutrição','Insumos, compras, formulações, batida e fornecimento'],['areas','Pastos e baias','Áreas cadastradas'],['config','Ajustes','Listas, conta e instalação']]).concat(isVet()?[['bloqueios','Bloqueios','O que o usuário não pode alterar'],['painel','Visão do proprietário','Painel como o usuário vê']]:[['vetinfo','Recomendações veterinárias','Lembretes, protocolo e visitas']]).map(([id,t,s])=>'<a class="row" href="#'+id+'"><div class="g"><b>'+t+'</b><span>'+s+'</span></div>'+ico(id)+'</a>').join('')+'<a class="row" href="#" data-act="apps"><div class="g"><b>Baixar apps</b><span>Confina Pro Gestão e Confina Pro Manejo</span></div>'+ico('baixar')+'</a></div>';
 
 VIEWS.config=()=>{
   const L=S.cfg.listas,ad=isOwner(),ta=(k,t)=>'<label>'+t+' (um por linha)</label><textarea id="ls-'+k+'" rows="6" '+(ad?'':'disabled')+'>'+esc((L[k]||[]).join('\n'))+'</textarea>';
@@ -1440,6 +1454,7 @@ const ACT={
     if(FB.on&&FB.user&&!isSuper()&&!isVet()&&n){FS.setDoc(FS.doc(DB,'contas/'+FB.user.uid),{fazenda:n},{merge:true}).catch(()=>{})}
     render(false);toast('Ajustes salvos');
   },
+  apps:(d,t,e)=>{if(e&&e.preventDefault)e.preventDefault();sheet(appsSheet())},
   install:async(d,t,e)=>{if(e&&e.preventDefault)e.preventDefault();if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;render(false);chrome()}else sheet('<h2>Baixar app</h2>'+appCard().replace(/^<div class="card"><h3>Baixar app<\/h3>/,'<div>'))},
   logout:(d,t,e)=>{if(e)e.preventDefault();if(AUTH)AUTH.out()},
   loginMode:d=>setLoginMode(d.m||(loginMode==='in'?'reg':'in')),
