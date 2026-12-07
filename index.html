@@ -664,6 +664,9 @@ const delBtn=(k,id)=>isOwner()?'<button type="button" class="btn line block" sty
 const head=(t,sub,btn)=>'<div class="pgh"><div><h2>'+t+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(btn||'')+'</div>';
 
 function isStandalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+/* Android: abre o endereço no Chrome de verdade (o link de dentro de um app instalado abre numa janelinha que não deixa instalar) */
+const isAndroid=()=>/Android/i.test(navigator.userAgent);
+const chromeUrl=(path,qs)=>{const u=location.origin+path+(qs||''),h=location.host;return 'intent://'+h+path+(qs||'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end'};
 function appBtn(){return '<a href="#" data-act="apps" class="side-app" style="margin-top:10px;background:rgba(255,255,255,.12)">'+ico('baixar')+'Baixar apps</a>'}
 function appsSheet(){
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
@@ -673,7 +676,7 @@ function appsSheet(){
     let acao;
     const man=ios?'No <b>Safari</b>: <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.':'Se não aparecer o botão, use o menu <b>⋮</b> do navegador → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).';
     if(aqui&&isStandalone())acao='<p class="note" style="margin:0">✓ Instalado neste aparelho.</p>';
-    else acao=(aqui&&deferredInstall?'<button type="button" class="btn block" data-act="install">Instalar agora</button>':'<a class="btn block" style="text-align:center;text-decoration:none;display:block" href="'+url+'?instalar=1" target="_blank" rel="noopener">Baixar '+nome+'</a>')
+    else acao=(aqui&&deferredInstall?'<button type="button" class="btn block" data-act="install">Instalar agora</button>':'<a class="btn block" style="text-align:center;text-decoration:none;display:block" href="'+(isAndroid()?chromeUrl(path,'?instalar=1'):url+'?instalar=1')+'"'+(isAndroid()?'':' target="_blank" rel="noopener"')+'>Baixar '+nome+'</a>')
       +'<p class="note" style="margin:8px 0 0">'+(aqui&&deferredInstall?'':'Abre já com o botão <b>Instalar agora</b>. ')+man+'</p>';
     return '<div class="card" style="margin:10px 0"><b style="font-size:16px">'+nome+'</b>'+(aqui?' <span class="b ok">você está aqui</span>':'')+'<p class="note" style="margin:4px 0 10px">'+desc+'</p>'+acao+'</div>';
   };
@@ -1627,7 +1630,7 @@ function instBanner(){
   const nome=MODE?'Confina Pro Manejo':'Confina Pro Gestão',curto=MODE?'Manejo':'Confina Pro';
   el.innerHTML='<div style="max-width:380px"><img src="'+ICON192+'" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.4)"><h1 style="font-size:26px;margin:16px 0 6px">'+nome+'</h1><p style="margin:0 0 22px;opacity:.85;line-height:1.4">Instale o aplicativo no celular. Ele fica na tela inicial com o nome <b>'+curto+'</b> e você entra com seu login depois.</p>'
    +(deferredInstall?'<button type="button" data-act="install" style="width:100%;padding:16px;border:0;border-radius:14px;background:#F59E0B;color:#1a1a1a;font-size:18px;font-weight:800">Instalar agora</button>'
-    :'<p style="background:rgba(255,255,255,.12);border-radius:12px;padding:12px;margin:0;line-height:1.4;font-size:15px">'+(ios?'No <b>Safari</b>: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.':'Toque no menu <b>⋮</b> do navegador → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).')+'</p><p style="opacity:.7;font-size:13px;margin:10px 0 0">Se esse botão não aparecer, o aplicativo já pode estar instalado neste aparelho.</p>')
+    :(isAndroid()?'<a href="'+chromeUrl(MODE?'/manejo':'/gestao','?instalar=1')+'" style="display:block;width:100%;box-sizing:border-box;padding:16px;border-radius:14px;background:#F59E0B;color:#1a1a1a;font-size:18px;font-weight:800;text-decoration:none">Abrir no Chrome para instalar</a><p style="opacity:.75;font-size:13px;margin:10px 0 0;line-height:1.4">Se você já está no Chrome, toque no menu <b>⋮</b> → <b>Instalar app</b>.</p>':'')+(isAndroid()?'<p style="display:none">':'<p style="background:rgba(255,255,255,.12);border-radius:12px;padding:12px;margin:0;line-height:1.4;font-size:15px">')+(ios?'No <b>Safari</b>: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.':'Toque no menu <b>⋮</b> do navegador → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).')+'</p><p style="opacity:.7;font-size:13px;margin:10px 0 0">Se esse botão não aparecer, o aplicativo já pode estar instalado neste aparelho.</p>')
    +'<button type="button" data-act="instClose" style="margin-top:18px;background:none;border:0;color:#fff;opacity:.7;font-size:14px;text-decoration:underline">Abrir sem instalar</button></div>';
 }
 setTimeout(instBanner,600);
@@ -4188,6 +4191,7 @@ function setIcons(){
   }catch(e){}
 }
 async function boot(){
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){} /* pede ao aparelho para não apagar os dados guardados (uso offline) */
   setIcons();
   let mods=null;
   try{mods=await Promise.race([Promise.all(['app','auth','firestore'].map(n=>import('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-'+n+'.js'))),new Promise((_,no)=>setTimeout(()=>no(new Error('tempo')),15000))])}catch(e){mods=null}
