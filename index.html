@@ -217,6 +217,11 @@ body.adm #view{padding-bottom:40px}
 
 /* ================= utilidades ================= */
 const KEY='aimexConfinamento.v1';
+/* Confina Pro Manejo: mesmo código e mesmos dados, aberto em /manejo (ou ?app=manejo) com menu enxuto para o celular */
+const MODE=(/\/manejo\/?$/.test(location.pathname)||/[?&]app=manejo/.test(location.search))?'manejo':'';
+window.CP_MODE=MODE;if(MODE)document.title='Confina Pro Manejo';
+const MNAV=[['plano','Trato do dia'],['batida','Batida'],['manejo','Manejo'],['cocho','Leitura de cocho'],['lotes','Lotes'],['animais','Animais'],['hist','Fornecimento']];
+const MTABS=[['plano','Trato'],['batida','Batida'],['manejo','Manejo'],['cocho','Cocho'],['lotes','Lotes']];
 const $=(s,r)=>(r||document).querySelector(s);
 const fmt=(n,d=0)=>Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const brl=n=>'R$ '+fmt(n,2);
@@ -624,10 +629,10 @@ const IC={
  config:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
  mais:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'
 };
-IC.cocho=IC.batida;
+IC.cocho=IC.batida;IC.plano=IC.formulas;
 const ico=n=>'<svg class="ic" viewBox="0 0 24 24">'+IC[n]+'</svg>';
 const NAV=[['painel','Painel'],['areas','Pastos e baias'],['lotes','Lotes'],['animais','Animais'],['manejo','Manejo'],['sanidade','Sanidade'],['nutricao','Nutrição'],['cocho','Leitura de cocho'],['custos','Custo de lote'],['analise','Análise de animais'],['sim','Simulações'],['cobranca','Cobrança por dono'],['venda','Venda'],['config','Ajustes']];
-const NUT=[['insumos','Insumos'],['compras','Compras'],['formulas','Formulações'],['batida','Batida'],['hist','Fornecimento']];
+const NUT=[['insumos','Insumos'],['compras','Compras'],['formulas','Formulações'],['plano','Plano de trato'],['batida','Batida'],['hist','Fornecimento']];
 const nutBar=()=>'<div class="nutbar">'+NUT.map(([id,t])=>'<a href="#'+id+'" class="'+(view===id?'on':'')+'">'+t+'</a>').join('')+'</div>';
 const TABS=[['painel','Painel'],['lotes','Lotes'],['manejo','Manejo'],['nutricao','Nutrição'],['mais','Mais']];
 const MAIS=['cocho','vetinfo','bloqueios','animais','venda','analise','sim','custos','cobranca','sanidade','areas','config'];
@@ -641,9 +646,9 @@ function chrome(){
   const adm=isSuper()&&!FAZ_ABERTA;
   document.body.classList.toggle('adm',adm);
   const sair=(FAZ_ABERTA?'<a href="#" data-act="admVoltar" class="side-out">← Voltar à administração</a>':'')+(FB.on?'<a href="#" data-act="logout" class="side-out">'+ico('sair')+'Sair</a>':'');
-  const nav=adm?[['admin','Clientes']]:(isVet()?[['vet','Painel do veterinário']].concat(NAV,[['bloqueios','Bloqueios']]):NAV.concat([['vetinfo','Recomendações veterinárias']]));
-  $('#side').innerHTML='<div class="brand"><img src="'+((!adm&&S.cfg.logo)||ICON192)+'" alt="" style="'+((!adm&&S.cfg.logo)?'background:#fff;object-fit:contain;padding:2px':'')+'">'+((!adm&&S.cfg.logo)?esc(S.cfg.fazenda):'Confina Pro')+'</div>'+nav.map(([id,t])=>{const nut=id==='nutricao',on=nut?(view==='nutricao'||NUT.some(x=>x[0]===view)):view===id;return '<a href="#'+id+'" class="'+(on?'on':'')+'">'+ico(id==='admin'?'admin':nut?'insumos':id)+t+(id==='admin'&&pend()?'<span class="nav-b">'+pend()+'</span>':'')+'</a>'+(nut&&on?NUT.map(([sid,st])=>'<a href="#'+sid+'" class="sub'+(view===sid?' on':'')+'">'+st+'</a>').join(''):'')}).join('')+(adm?'':appBtn())+sair;
-  $('#tabs').innerHTML=adm?'':(isVet()?[['vet','Veterinário']].concat(TABS.slice(1)):TABS).map(([id,t])=>{const on=view===id||(id==='nutricao'&&NUT.some(x=>x[0]===view))||(id==='mais'&&(MAIS.includes(view)||view==='mais'));return '<a href="#'+id+'" class="'+(on?'on':'')+'">'+ico(id==='nutricao'?'insumos':id)+t+'</a>'}).join('');
+  const nav=adm?[['admin','Clientes']]:MODE?MNAV:(isVet()?[['vet','Painel do veterinário']].concat(NAV,[['bloqueios','Bloqueios']]):NAV.concat([['vetinfo','Recomendações veterinárias']]));
+  $('#side').innerHTML='<div class="brand"><img src="'+((!adm&&S.cfg.logo)||ICON192)+'" alt="" style="'+((!adm&&S.cfg.logo)?'background:#fff;object-fit:contain;padding:2px':'')+'">'+((!adm&&S.cfg.logo)?esc(S.cfg.fazenda):(MODE?'Confina Pro Manejo':'Confina Pro'))+'</div>'+nav.map(([id,t])=>{const nut=id==='nutricao',on=nut?(view==='nutricao'||NUT.some(x=>x[0]===view)):view===id;return '<a href="#'+id+'" class="'+(on?'on':'')+'">'+ico(id==='admin'?'admin':nut?'insumos':id)+t+(id==='admin'&&pend()?'<span class="nav-b">'+pend()+'</span>':'')+'</a>'+(nut&&on?NUT.map(([sid,st])=>'<a href="#'+sid+'" class="sub'+(view===sid?' on':'')+'">'+st+'</a>').join(''):'')}).join('')+(adm?'':appBtn())+sair;
+  $('#tabs').innerHTML=adm?'':MODE?MTABS.map(([id,t])=>'<a href="#'+id+'" class="'+(view===id?'on':'')+'">'+ico(id)+t+'</a>').join(''):(isVet()?[['vet','Veterinário']].concat(TABS.slice(1)):TABS).map(([id,t])=>{const on=view===id||(id==='nutricao'&&NUT.some(x=>x[0]===view))||(id==='mais'&&(MAIS.includes(view)||view==='mais'));return '<a href="#'+id+'" class="'+(on?'on':'')+'">'+ico(id==='nutricao'?'insumos':id)+t+'</a>'}).join('');
   const fzLogo=(!adm&&S.cfg.logo)||'';
   $('#top').innerHTML='<img class="logo'+(fzLogo?' fz':'')+'" src="'+(fzLogo||ICON192)+'" alt=""><div><h1>'+esc(adm?'Administração':(TITULOS[view]||''))+'</h1><small>'+esc(adm?'Aimex · clientes e acessos':S.cfg.fazenda)+'</small></div><div class="sp"></div><div class="net'+(navigator.onLine?'':' off')+'"><i></i><span class="nl">'+netLabel()+'</span></div>'+(FAZ_ABERTA?'<button class="topout" data-act="admVoltar">← Admin</button>':(FB.on?'<button class="topout" data-act="logout">Sair</button>':''));
 }
@@ -908,7 +913,7 @@ VIEWS.admin=()=>{
   return h+'<p class="note">Liberar dá acesso imediato (o cliente vê a tela mudar sozinho). Cada cliente enxerga só os dados da própria fazenda.</p>';
 };
 
-VIEWS.nutricao=()=>'<div class="card">'+[['insumos','Insumos','Lista de matérias-primas e preços'],['compras','Compras','Entradas de insumos'],['formulas','Formulações','Receitas, custo e nutrientes'],['batida','Batida','Fabricar a ração e lançar o fornecimento'],['hist','Fornecimento','O que foi dado em cada pasto']].map(([id,t,x])=>'<a class="row" href="#'+id+'"><div class="g"><b>'+t+'</b><span>'+x+'</span></div>'+ico(id==='hist'?'insumos':id)+'</a>').join('')+'</div>';
+VIEWS.nutricao=()=>'<div class="card">'+[['insumos','Insumos','Lista de matérias-primas e preços'],['compras','Compras','Entradas de insumos'],['formulas','Formulações','Receitas, custo e nutrientes'],['plano','Plano de trato','Dieta e tratos de cada lote (definido pelo veterinário)'],['batida','Batida','Fabricar a ração e lançar o fornecimento'],['hist','Fornecimento','O que foi dado em cada pasto']].map(([id,t,x])=>'<a class="row" href="#'+id+'"><div class="g"><b>'+t+'</b><span>'+x+'</span></div>'+ico(id==='hist'?'insumos':id)+'</a>').join('')+'</div>';
 VIEWS.mais=()=>'<div class="card">'+([]).concat([['animais','Animais','Cadastro individual por brinco'],['venda','Venda','Pesagem no curral e frigorífico'],['analise','Análise de animais','Custo, ganho e ficha de qualquer animal'],['sim','Simulação','Projete fases, custo, @ produzida e resultado'],['custos','Custos do lote','Ração rateada pelo peso do animal'],['cobranca','Cobrança por proprietário','Nutrição de cada dono, por ingrediente'],['sanidade','Sanidade','Vacinas e tratamentos, por lote ou animal'],['cocho','Leitura de cocho','Nota 1 a 3 e ajuste do trato'],['nutricao','Nutrição','Insumos, compras, formulações, batida e fornecimento'],['areas','Pastos e baias','Áreas cadastradas'],['config','Ajustes','Listas, conta e instalação']]).concat(isVet()?[['bloqueios','Bloqueios','O que o usuário não pode alterar'],['painel','Visão do proprietário','Painel como o usuário vê']]:[['vetinfo','Recomendações veterinárias','Lembretes, protocolo e visitas']]).map(([id,t,s])=>'<a class="row" href="#'+id+'"><div class="g"><b>'+t+'</b><span>'+s+'</span></div>'+ico(id)+'</a>').join('')+'</div>';
 
 VIEWS.config=()=>{
@@ -929,6 +934,7 @@ function btInit(){
   if(!BT)BT={formulaId:'',qtd:'',data:hoje(),real:{},dist:[],modo:'kg'};
   if(!formula(BT.formulaId))BT.formulaId=(S.formulas.find(f=>f.ativa!==false)||{}).id||'';
 }
+function btPlano(fid,q,areaId){btInit();BT={formulaId:fid,qtd:String(Math.round(q)),data:hoje(),real:{},dist:[{areaId:areaId||'',kg:String(Math.round(q)),sb:''}],modo:'kg'};location.hash='#batida';render(true)}
 function btCalc(){
   const f=formula(BT.formulaId);if(!f)return null;
   const q=num(BT.qtd);
@@ -1608,14 +1614,15 @@ function vdRotulos(){
 function render(top){PHC.clear();
   if(!S)return;
   try{vdRotulos()}catch(e){}
-  const h=(location.hash||((isVet()&&!(isSuper()&&!FAZ_ABERTA))?'#vet':'#painel')).slice(1);
-  const novo=(isSuper()&&!FAZ_ABERTA)?'admin':(VIEWS[h]?h:'painel');
+  let h=(location.hash||(MODE?'#plano':(isVet()&&!(isSuper()&&!FAZ_ABERTA))?'#vet':'#painel')).slice(1);
+  if(MODE&&!MNAV.some(x=>x[0]===h))h='plano';
+  const novo=(isSuper()&&!FAZ_ABERTA)?'admin':(VIEWS[h]?h:(MODE?'manejo':'painel'));
   if(novo!==view)top=true;
   view=novo;
   const mn=$('#main'),y=window.scrollY,ym=mn?mn.scrollTop:0;
-  $('#view').innerHTML=(NUT.some(x=>x[0]===view)?nutBar():'')+VIEWS[view]();
+  $('#view').innerHTML=(!MODE&&NUT.some(x=>x[0]===view)?nutBar():'')+VIEWS[view]();
   chrome();
-  if(window.OP)OP.bar(view);
+  if(window.OP&&!MODE)OP.bar(view);
   window.scrollTo(0,top?0:y);
   if(mn)mn.scrollTop=top?0:ym;
 }
@@ -4145,7 +4152,7 @@ function setIcons(){
   document.querySelectorAll('img[data-wide]').forEach(i=>i.src=LOGOWIDE);
   $('#lk-icon').href=ICON192;$('#lk-apple').href=ICON192;
   try{
-    const man={name:'Confina Pro',short_name:'Confina Pro',start_url:location.origin+'/',scope:location.origin+'/',display:'standalone',orientation:'portrait',background_color:'#0F2B56',theme_color:'#0F2B56',lang:'pt-BR',
+    const man=MODE?{id:'/manejo',name:'Confina Pro Manejo',short_name:'CP Manejo',start_url:location.origin+'/manejo',scope:location.origin+'/manejo',display:'standalone',orientation:'portrait',background_color:'#0F2B56',theme_color:'#0F2B56',lang:'pt-BR',icons:[{src:ICON192,sizes:'192x192',type:'image/png',purpose:'any'},{src:ICON512,sizes:'512x512',type:'image/png',purpose:'any'}]}:{name:'Confina Pro',short_name:'Confina Pro',start_url:location.origin+'/',scope:location.origin+'/',display:'standalone',orientation:'portrait',background_color:'#0F2B56',theme_color:'#0F2B56',lang:'pt-BR',
       icons:[{src:ICON192,sizes:'192x192',type:'image/png',purpose:'any'},{src:ICON512,sizes:'512x512',type:'image/png',purpose:'any'}]};
     const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));document.head.appendChild(l);
   }catch(e){}
@@ -4234,7 +4241,7 @@ async function enviarChamado(o){
   ks.slice(0,Math.max(0,ks.length-5)).forEach(k=>{up['chamados.'+k]=FS.deleteField()});
   await FS.updateDoc(ref,up);return id;
 }
-window.TIP={get S(){return S},diagSuporte,enviarChamado,chamados:()=>(CONTA&&CONTA.chamados)||{},getToken:()=>(FB.on&&FB.user&&FB.user.getIdToken)?FB.user.getIdToken():Promise.resolve(''),custoAnimais:custoAnimaisSim,save,render,toast,sheet,closeModal,fld,selF,kv,head,esc,brl,fmt,fmtData,hoje,addDias,diffDias,num,impNum,r2,uid,sum,ALLA,SAN,VIEWS,ACT,FORMS,TITULOS,ico,ivNoLote,pontosPeso,pdfNovo,isAdmin:isSuper,isVet,lotePresente,loteCalc,loteQtd,areaDe:id=>area(id),opDia:()=>num(S.cfg.opDia)};
+window.TIP={get S(){return S},diagSuporte,enviarChamado,chamados:()=>(CONTA&&CONTA.chamados)||{},getToken:()=>(FB.on&&FB.user&&FB.user.getIdToken)?FB.user.getIdToken():Promise.resolve(''),custoAnimais:custoAnimaisSim,save,render,toast,sheet,closeModal,fld,selF,kv,head,esc,brl,fmt,fmtData,hoje,addDias,diffDias,num,impNum,r2,uid,sum,ALLA,SAN,VIEWS,ACT,FORMS,TITULOS,ico,ivNoLote,pontosPeso,pdfNovo,isAdmin:isSuper,isVet,lotePresente,btPlano,formCalc,formulaDe:id=>formula(id),loteCalc,loteQtd,areaDe:id=>area(id),opDia:()=>num(S.cfg.opDia)};
 boot();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
@@ -4245,7 +4252,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
 
 </script>
 <script type="module" src="operacional.js?v=2"></script>
-<script type="module" src="vet.js?v=2"></script>
+<script type="module" src="vet.js?v=3"></script>
 <script type="module" src="simulacao.js?v=1"></script>
 <script type="module" src="suporte.js?v=1"></script>
 </body>
