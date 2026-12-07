@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0F2B56">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<script>window.__bip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;if(window.__bipCb)window.__bipCb(e)})</script>
 <script>document.write('<link rel="manifest" href="'+((/\/manejo\/?$/.test(location.pathname)||/[?&]app=manejo/.test(location.search))?'/manifest-manejo.json':'/manifest-gestao.json')+'">')</script>
 <link rel="icon" id="lk-icon" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" id="lk-apple" href="/icons/icon-192.png">
@@ -638,7 +639,7 @@ const nutBar=()=>'<div class="nutbar">'+NUT.map(([id,t])=>'<a href="#'+id+'" cla
 const TABS=[['painel','Painel'],['lotes','Lotes'],['manejo','Manejo'],['nutricao','Nutrição'],['mais','Mais']];
 const MAIS=['cocho','vetinfo','bloqueios','animais','venda','analise','sim','custos','cobranca','sanidade','areas','config'];
 const TITULOS={admin:'Administração',painel:'Painel',lotes:'Lotes',animais:'Animais',manejo:'Manejo',venda:'Venda',analise:'Análise de animais',sim:'Simulação',custos:'Custos do lote',cobranca:'Cobrança por proprietário',sanidade:'Sanidade',batida:'Batida',hist:'Histórico de fornecimento',formulas:'Formulações',insumos:'Lista de insumos',compras:'Compra de insumos',areas:'Pastos e baias',config:'Ajustes',mais:'Mais',nutricao:'Nutrição',cocho:'Leitura de cocho'};
-let view='painel',deferredInstall=null,BT=null,FD=null,fHist='',fHistF='',fAn='',fSel=false;
+let view='painel',deferredInstall=window.__bip||null,BT=null,FD=null,fHist='',fHistF='',fAn='',fSel=false;
 
 const pend=()=>ADM.contas.filter(c=>c.status==='pendente').length;
 const navList=()=>NAV.concat(isSuper()?[['admin','Administração']]:[]);
@@ -677,8 +678,8 @@ function appsSheet(){
     let acao;
     const man=ios?'No <b>Safari</b>: <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.':'Se não aparecer o botão, use o menu <b>⋮</b> do navegador → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).';
     if(aqui&&isStandalone())acao='<p class="note" style="margin:0">✓ Instalado neste aparelho.</p>';
-    else acao=(aqui&&deferredInstall?'<button type="button" class="btn block" data-act="install">Instalar agora</button>':'<a class="btn block" style="text-align:center;text-decoration:none;display:block" href="'+(isStandalone()&&isAndroid()?chromeUrl(path,'?instalar=1'):url+'?instalar=1')+'">Baixar '+nome+'</a>')
-      +'<p class="note" style="margin:8px 0 0">'+(aqui&&deferredInstall?'':'Toque em Baixar e depois em <b>Instalar agora</b>. ')+man+'</p>';
+    else acao=(aqui?'<button type="button" class="btn block" data-act="install">Instalar agora</button>':'<a class="btn block" style="text-align:center;text-decoration:none;display:block" href="'+(isStandalone()&&isAndroid()?chromeUrl(path,'?instalar=1'):url+'?instalar=1')+'">Baixar '+nome+'</a>')
+      +'<p class="note" style="margin:8px 0 0">'+(aqui?'':'Toque em Baixar e depois em <b>Instalar agora</b>. ')+'<b>Outros navegadores:</b> '+man+'</p>';
     return '<div class="card" style="margin:10px 0"><b style="font-size:16px">'+nome+'</b>'+(aqui?' <span class="b ok">você está aqui</span>':'')+'<p class="note" style="margin:4px 0 10px">'+desc+'</p>'+acao+'</div>';
   };
   return '<h2>Baixar apps</h2><p class="note">Escolha qual aplicativo instalar. Os dois usam o mesmo login e os mesmos dados.</p>'+L.map(card).join('');
@@ -1460,6 +1461,7 @@ const ACT={
   },
   instClose:()=>{instFechado=true;instBanner()},
   apps:(d,t,e)=>{if(e&&e.preventDefault)e.preventDefault();sheet(appsSheet())},
+  instTry:()=>{const m=document.getElementById('instmsg');if(deferredInstall){ACT.install();return}if(m)m.textContent=isStandalone()?'O app já está instalado neste aparelho.':'O navegador ainda está liberando a instalação. Espere 2 segundos e toque de novo. Se não aparecer, use o menu ⋮ do navegador → Instalar app. Se já instalou antes, remova o ícone antigo da tela inicial e tente de novo.'},
   install:async(d,t,e)=>{if(e&&e.preventDefault)e.preventDefault();if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;render(false);chrome();instBanner()}else sheet('<h2>Baixar app</h2>'+appCard().replace(/^<div class="card"><h3>Baixar app<\/h3>/,'<div>'))},
   logout:(d,t,e)=>{if(e)e.preventDefault();if(AUTH)AUTH.out()},
   loginMode:d=>setLoginMode(d.m||(loginMode==='in'?'reg':'in')),
@@ -1620,7 +1622,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 window.addEventListener('online',()=>{chrome();toast('Conexão restabelecida')});
 window.addEventListener('offline',()=>{chrome();toast('Sem internet — tudo continua funcionando')});
 window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('App instalado!');chrome();instBanner();if(view==='config')render(false)});
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;chrome();instBanner();if(view==='config')render(false)});
+window.__bipCb=e=>{deferredInstall=e;chrome();instBanner();if(view==='config')render(false)};window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bipCb(e)});
 /* faixa "Instalar agora": aparece quando o app é aberto pelo link de instalação (?instalar=1) */
 let instFechado=false;
 function instBanner(){
@@ -1630,8 +1632,7 @@ function instBanner(){
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
   const nome=MODE?'Confina Pro Manejo':'Confina Pro Gestão',curto=MODE?'Manejo':'Confina Pro';
   el.innerHTML='<div style="max-width:380px"><img src="'+ICON192+'" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.4)"><h1 style="font-size:26px;margin:16px 0 6px">'+nome+'</h1><p style="margin:0 0 22px;opacity:.85;line-height:1.4">Instale o aplicativo no celular. Ele fica na tela inicial com o nome <b>'+curto+'</b> e você entra com seu login depois.</p>'
-   +(deferredInstall?'<button type="button" data-act="install" style="width:100%;padding:16px;border:0;border-radius:14px;background:#F59E0B;color:#1a1a1a;font-size:18px;font-weight:800">Instalar agora</button>'
-    :'<p style="background:rgba(255,255,255,.12);border-radius:12px;padding:12px;margin:0;line-height:1.4;font-size:15px">'+(ios?'No <b>Safari</b>: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.':'Toque no menu <b>⋮</b> do navegador → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).')+'</p><p style="opacity:.7;font-size:13px;margin:10px 0 0">Se esse botão não aparecer, o aplicativo já pode estar instalado neste aparelho.</p>')
+   +'<button type="button" data-act="'+(deferredInstall?'install':'instTry')+'" style="width:100%;padding:16px;border:0;border-radius:14px;background:#F59E0B;color:#1a1a1a;font-size:18px;font-weight:800">Instalar agora</button><p id="instmsg" style="margin:10px 0 0;font-size:14px;line-height:1.4;color:#FCD34D"></p><p style="opacity:.8;font-size:13px;margin:16px 0 6px">Outros navegadores:</p><p style="background:rgba(255,255,255,.12);border-radius:12px;padding:12px;margin:0;line-height:1.4;font-size:15px">'+(ios?'No <b>Safari</b>: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.':'Toque no menu <b>⋮</b> do navegador → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).')+'</p>'
    +'<button type="button" data-act="instClose" style="margin-top:18px;background:none;border:0;color:#fff;opacity:.7;font-size:14px;text-decoration:underline">Abrir sem instalar</button></div>';
 }
 setTimeout(instBanner,600);
