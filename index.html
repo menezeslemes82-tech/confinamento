@@ -667,7 +667,7 @@ function isStandalone(){return matchMedia('(display-mode: standalone)').matches|
 function appBtn(){return '<a href="#" data-act="apps" class="side-app" style="margin-top:10px;background:rgba(255,255,255,.12)">'+ico('baixar')+'Baixar apps</a>'}
 function appsSheet(){
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
-  const L=[['','Confina Pro Gestão','Painel completo: lotes, animais, nutrição, custos, simulações e cobrança. Ideal para computador e tablet.','/'],['manejo','Confina Pro Manejo','Para o celular no curral e no trato: trato do dia, batida, pesagem/manejo, leitura de cocho e consulta de lotes.','/manejo']];
+  const L=[['','Confina Pro Gestão','Painel completo: lotes, animais, nutrição, custos, simulações e cobrança. Ideal para computador e tablet.','/gestao'],['manejo','Confina Pro Manejo','Para o celular no curral e no trato: trato do dia, batida, pesagem/manejo, leitura de cocho e consulta de lotes.','/manejo']];
   const card=([m,nome,desc,path])=>{
     const aqui=MODE===m,url=location.origin+path;
     let acao;
@@ -1622,11 +1622,13 @@ let instFechado=false;
 function instBanner(){
   let el=document.getElementById('instban');
   if(instFechado||isStandalone()||!/[?&]instalar=1/.test(location.search)){if(el)el.remove();return}
-  if(!el){el=document.createElement('div');el.id='instban';el.style.cssText='position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:120;background:#fff;border:2px solid #1d4f91;border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:460px;margin:0 auto';document.body.appendChild(el)}
+  if(!el){el=document.createElement('div');el.id='instban';el.style.cssText='position:fixed;inset:0;z-index:300;background:#0F2B56;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:auto';document.body.appendChild(el)}
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
-  const nome=MODE?'Confina Pro Manejo':'Confina Pro Gestão';
-  el.innerHTML='<button type="button" data-act="instClose" aria-label="Fechar" style="float:right;border:0;background:none;font-size:22px;line-height:1">×</button><b style="font-size:17px">Instalar '+nome+'</b><p class="note" style="margin:4px 0 10px">Fica na tela inicial como um aplicativo, com o nome <b>'+nome+'</b> embaixo do ícone.</p>'
-   +(deferredInstall?'<button type="button" class="btn block" data-act="install">Instalar agora</button>':'<p class="note" style="margin:0">'+(ios?'No <b>Safari</b>: <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.':'No <b>Chrome</b>: menu <b>⋮</b> → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).')+'</p>');
+  const nome=MODE?'Confina Pro Manejo':'Confina Pro Gestão',curto=MODE?'Manejo':'Confina Pro';
+  el.innerHTML='<div style="max-width:380px"><img src="'+ICON192+'" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.4)"><h1 style="font-size:26px;margin:16px 0 6px">'+nome+'</h1><p style="margin:0 0 22px;opacity:.85;line-height:1.4">Instale o aplicativo no celular. Ele fica na tela inicial com o nome <b>'+curto+'</b> e você entra com seu login depois.</p>'
+   +(deferredInstall?'<button type="button" data-act="install" style="width:100%;padding:16px;border:0;border-radius:14px;background:#F59E0B;color:#1a1a1a;font-size:18px;font-weight:800">Instalar agora</button>'
+    :'<p style="background:rgba(255,255,255,.12);border-radius:12px;padding:12px;margin:0;line-height:1.4;font-size:15px">'+(ios?'No <b>Safari</b>: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.':'Toque no menu <b>⋮</b> do navegador → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).')+'</p><p style="opacity:.7;font-size:13px;margin:10px 0 0">Se esse botão não aparecer, o aplicativo já pode estar instalado neste aparelho.</p>')
+   +'<button type="button" data-act="instClose" style="margin-top:18px;background:none;border:0;color:#fff;opacity:.7;font-size:14px;text-decoration:underline">Abrir sem instalar</button></div>';
 }
 setTimeout(instBanner,600);
 window.addEventListener('hashchange',()=>{closeModal();render(true)});
@@ -4180,7 +4182,7 @@ function setIcons(){
   document.querySelectorAll('img[data-wide]').forEach(i=>i.src=LOGOWIDE);
   $('#lk-icon').href=ICON192;$('#lk-apple').href=ICON192;
   try{
-    const man=MODE?{id:'/manejo',name:'Confina Pro Manejo',short_name:'Manejo',start_url:location.origin+'/manejo',scope:location.origin+'/manejo',display:'standalone',orientation:'portrait',background_color:'#0F2B56',theme_color:'#0F2B56',lang:'pt-BR',icons:[{src:ICON192,sizes:'192x192',type:'image/png',purpose:'any'},{src:ICON512,sizes:'512x512',type:'image/png',purpose:'any'}]}:{id:'/',name:'Confina Pro',short_name:'Confina Pro',start_url:location.origin+'/',scope:location.origin+'/',display:'standalone',orientation:'portrait',background_color:'#0F2B56',theme_color:'#0F2B56',lang:'pt-BR',
+    const man=MODE?{id:'/manejo',name:'Confina Pro Manejo',short_name:'Manejo',start_url:location.origin+'/manejo',scope:location.origin+'/manejo',display:'standalone',orientation:'portrait',background_color:'#0F2B56',theme_color:'#0F2B56',lang:'pt-BR',icons:[{src:ICON192,sizes:'192x192',type:'image/png',purpose:'any'},{src:ICON512,sizes:'512x512',type:'image/png',purpose:'any'}]}:{id:'/gestao',name:'Confina Pro',short_name:'Confina Pro',start_url:location.origin+'/gestao',scope:location.origin+'/gestao',display:'standalone',orientation:'portrait',background_color:'#0F2B56',theme_color:'#0F2B56',lang:'pt-BR',
       icons:[{src:ICON192,sizes:'192x192',type:'image/png',purpose:'any'},{src:ICON512,sizes:'512x512',type:'image/png',purpose:'any'}]};
     const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));document.head.appendChild(l);
   }catch(e){}
