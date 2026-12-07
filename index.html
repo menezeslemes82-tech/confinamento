@@ -671,10 +671,10 @@ function appsSheet(){
   const card=([m,nome,desc,path])=>{
     const aqui=MODE===m,url=location.origin+path;
     let acao;
+    const man=ios?'No <b>Safari</b>: <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.':'Se não aparecer o botão, use o menu <b>⋮</b> do navegador → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).';
     if(aqui&&isStandalone())acao='<p class="note" style="margin:0">✓ Instalado neste aparelho.</p>';
-    else if(aqui&&deferredInstall)acao='<button type="button" class="btn block" data-act="install">Baixar '+nome+'</button>';
-    else if(aqui)acao='<p class="note" style="margin:0">'+(ios?'No <b>Safari</b>: <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.':'No <b>Chrome</b>: menu <b>⋮</b> → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).')+'</p>';
-    else acao='<a class="btn block" style="text-align:center;text-decoration:none" href="'+url+'?instalar=1" target="_blank" rel="noopener">Baixar '+nome+'</a><p class="note" style="margin:6px 0 0">Abre o '+nome+' já com o botão <b>Instalar agora</b> na tela. É só tocar nele.</p>';
+    else acao=(aqui&&deferredInstall?'<button type="button" class="btn block" data-act="install">Instalar agora</button>':'<a class="btn block" style="text-align:center;text-decoration:none;display:block" href="'+url+'?instalar=1" target="_blank" rel="noopener">Baixar '+nome+'</a>')
+      +'<p class="note" style="margin:8px 0 0">'+(aqui&&deferredInstall?'':'Abre já com o botão <b>Instalar agora</b>. ')+man+'</p>';
     return '<div class="card" style="margin:10px 0"><b style="font-size:16px">'+nome+'</b>'+(aqui?' <span class="b ok">você está aqui</span>':'')+'<p class="note" style="margin:4px 0 10px">'+desc+'</p>'+acao+'</div>';
   };
   return '<h2>Baixar apps</h2><p class="note">Escolha qual aplicativo instalar. Os dois usam o mesmo login e os mesmos dados.</p>'+L.map(card).join('');
@@ -4180,7 +4180,7 @@ function setIcons(){
   document.querySelectorAll('img[data-wide]').forEach(i=>i.src=LOGOWIDE);
   $('#lk-icon').href=ICON192;$('#lk-apple').href=ICON192;
   try{
-    const man=MODE?{id:'/manejo',name:'Confina Pro Manejo',short_name:'CP Manejo',start_url:location.origin+'/manejo',scope:location.origin+'/manejo',display:'standalone',orientation:'portrait',background_color:'#0F2B56',theme_color:'#0F2B56',lang:'pt-BR',icons:[{src:ICON192,sizes:'192x192',type:'image/png',purpose:'any'},{src:ICON512,sizes:'512x512',type:'image/png',purpose:'any'}]}:{name:'Confina Pro',short_name:'Confina Pro',start_url:location.origin+'/',scope:location.origin+'/',display:'standalone',orientation:'portrait',background_color:'#0F2B56',theme_color:'#0F2B56',lang:'pt-BR',
+    const man=MODE?{id:'/manejo',name:'Confina Pro Manejo',short_name:'Manejo',start_url:location.origin+'/manejo',scope:location.origin+'/manejo',display:'standalone',orientation:'portrait',background_color:'#0F2B56',theme_color:'#0F2B56',lang:'pt-BR',icons:[{src:ICON192,sizes:'192x192',type:'image/png',purpose:'any'},{src:ICON512,sizes:'512x512',type:'image/png',purpose:'any'}]}:{id:'/',name:'Confina Pro',short_name:'Confina Pro',start_url:location.origin+'/',scope:location.origin+'/',display:'standalone',orientation:'portrait',background_color:'#0F2B56',theme_color:'#0F2B56',lang:'pt-BR',
       icons:[{src:ICON192,sizes:'192x192',type:'image/png',purpose:'any'},{src:ICON512,sizes:'512x512',type:'image/png',purpose:'any'}]};
     const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));document.head.appendChild(l);
   }catch(e){}
