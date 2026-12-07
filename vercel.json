@@ -1,5 +1,6 @@
 {
   "rewrites": [
-    { "source": "/manejo", "destination": "/index.html" }
+    { "source": "/manejo", "destination": "/index.html" },
+    { "source": "/gestao", "destination": "/index.html" }
   ]
 }
