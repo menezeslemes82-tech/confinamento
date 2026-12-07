@@ -1,6 +1,6 @@
 // Service worker: rede primeiro, cache como reserva (funciona sem internet e atualiza sozinho ao subir arquivos novos)
 const V = 'confinamento-v3';
-const SHELL = ['./', 'manejo', 'gestao', 'index.html', 'operacional.js', 'simulacao.js', 'suporte.js', 'vet.js', '/manifest-manejo.json', '/manifest-gestao.json', '/icons/icon-192.png', '/icons/icon-512.png',
+const SHELL = ['./', 'manejo', 'gestao', 'index.html', 'operacional.js', 'simulacao.js', 'suporte.js', 'vet.js', '/manifest-manejo.json', '/manifest-gestao.json', '/icon-192.png', '/icon-512.png',
   // módulos do Firebase: guardados na instalação para o app abrir sem internet logo na primeira vez
   'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js', 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js', 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js'];
 
