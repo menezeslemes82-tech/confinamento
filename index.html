@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <script>window.__bip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;if(window.__bipCb)window.__bipCb(e)})</script>
 <script>document.write('<link rel="manifest" href="'+((/\/manejo\/?$/.test(location.pathname)||/[?&]app=manejo/.test(location.search))?'/manifest-manejo.json':'/manifest-gestao.json')+'">')</script>
-<link rel="icon" id="lk-icon" href="/icons/icon-192.png">
-<link rel="apple-touch-icon" id="lk-apple" href="/icons/icon-192.png">
+<link rel="icon" id="lk-icon" href="/icon-192.png">
+<link rel="apple-touch-icon" id="lk-apple" href="/icon-192.png">
 <title>Confina Pro</title>
 <style>
 :root{--bg:#f3efe6;--card:#fffdf8;--ink:#1d2a22;--mut:#66756b;--green:#0F2B56;--green2:#1d4f91;--lime:#7fb069;--amber:#F59E0B;--red:#c2452d;--line:#e3dccd}
@@ -1461,7 +1461,7 @@ const ACT={
   },
   instClose:()=>{instFechado=true;instBanner()},
   apps:(d,t,e)=>{if(e&&e.preventDefault)e.preventDefault();sheet(appsSheet())},
-  instTry:()=>{const m=document.getElementById('instmsg');if(deferredInstall){ACT.install();return}if(m)m.textContent=isStandalone()?'O app já está instalado neste aparelho.':'O navegador ainda está liberando a instalação. Espere 2 segundos e toque de novo. Se não aparecer, use o menu ⋮ do navegador → Instalar app. Se já instalou antes, remova o ícone antigo da tela inicial e tente de novo.'},
+  instTry:async()=>{const m=document.getElementById('instmsg');if(deferredInstall){ACT.install();return}if(!m)return;if(isStandalone()){m.textContent='O app já está instalado neste aparelho.';return}m.textContent='Conferindo…';const r=await instDiag();if(deferredInstall){ACT.install();return}m.innerHTML='O navegador ainda não liberou a instalação.<br>'+r.map(x=>esc(x)).join('<br>')+'<br>Se tudo estiver ✓, remova o ícone antigo da tela inicial, feche o Chrome por completo e abra de novo.'},
   install:async(d,t,e)=>{if(e&&e.preventDefault)e.preventDefault();if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;render(false);chrome();instBanner()}else sheet('<h2>Baixar app</h2>'+appCard().replace(/^<div class="card"><h3>Baixar app<\/h3>/,'<div>'))},
   logout:(d,t,e)=>{if(e)e.preventDefault();if(AUTH)AUTH.out()},
   loginMode:d=>setLoginMode(d.m||(loginMode==='in'?'reg':'in')),
@@ -1624,7 +1624,31 @@ window.addEventListener('offline',()=>{chrome();toast('Sem internet — tudo con
 window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('App instalado!');chrome();instBanner();if(view==='config')render(false)});
 window.__bipCb=e=>{deferredInstall=e;chrome();instBanner();if(view==='config')render(false)};window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bipCb(e)});
 /* faixa "Instalar agora": aparece quando o app é aberto pelo link de instalação (?instalar=1) */
-let instFechado=false;
+async function instDiag(){
+  const r=[];
+  try{
+    const lk=document.querySelector('link[rel=manifest]');
+    if(!lk){r.push('✗ página sem arquivo de instalação (suba o index.html novo)')}
+    else{
+      const mr=await fetch(lk.href,{cache:'no-store'});
+      if(!mr.ok)r.push('✗ arquivo de instalação ausente ('+lk.getAttribute('href')+' → erro '+mr.status+')');
+      else{
+        let m=null;try{m=await mr.json()}catch(e){}
+        if(!m)r.push('✗ arquivo de instalação inválido');
+        else{
+          r.push('✓ arquivo de instalação ok');
+          for(const ic of (m.icons||[]).filter((x,i,a)=>a.findIndex(y=>y.src===x.src)===i)){
+            try{const ir=await fetch(ic.src,{cache:'no-store'}),ct=ir.headers.get('content-type')||'';
+              r.push((ir.ok&&/image\/png/.test(ct)?'✓ ':'✗ ')+'ícone '+ic.src+(ir.ok?(/image\/png/.test(ct)?'':' (não é imagem)'):' → erro '+ir.status))}catch(e){r.push('✗ ícone '+ic.src+' não carrega')}
+          }
+        }
+      }
+    }
+  }catch(e){r.push('✗ falha ao conferir: '+e.message)}
+  try{const reg=await navigator.serviceWorker.getRegistration();r.push(reg?'✓ modo offline ativo':'✗ modo offline ainda não ativou (recarregue a página uma vez)')}catch(e){r.push('✗ modo offline indisponível')}
+  return r;
+}
+let instFechado=false,instAuto=false;
 function instBanner(){
   let el=document.getElementById('instban');
   if(instFechado||isStandalone()||!/[?&]instalar=1/.test(location.search)){if(el)el.remove();return}
@@ -1636,6 +1660,7 @@ function instBanner(){
    +'<button type="button" data-act="instClose" style="margin-top:18px;background:none;border:0;color:#fff;opacity:.7;font-size:14px;text-decoration:underline">Abrir sem instalar</button></div>';
 }
 setTimeout(instBanner,600);
+setTimeout(async()=>{if(deferredInstall||instAuto||isStandalone()||!/[?&]instalar=1/.test(location.search))return;instAuto=true;const m=document.getElementById('instmsg');if(m){const r=await instDiag();if(!deferredInstall)m.innerHTML='Diagnóstico:<br>'+r.map(x=>esc(x)).join('<br>')}},3500);
 window.addEventListener('hashchange',()=>{closeModal();render(true)});
 
 /* rótulo do lote da venda sempre igual ao último lote real do animal (segue as mudanças de lote) */
