@@ -301,8 +301,21 @@
       + fld('pd-c', 'Consumo na matéria seca (% do peso vivo)', p ? String(p.consMS).replace('.', ',') : '')
       + '<label style="margin-top:12px">Tratos do dia (horário e % do total)</label>'
       + tr.map((t, i) => '<div class="cfgrow" style="margin-top:6px"><input id="pd-h' + i + '" type="time" value="' + esc(t.h || '') + '"><input id="pd-p' + i + '" inputmode="decimal" placeholder="% do total" value="' + esc(t.pct === '' ? '' : String(t.pct).replace('.', ',')) + '"></div>').join('')
+      + '<div id="pd-soma" style="margin-top:10px;padding:10px 12px;border-radius:10px;font-weight:700;text-align:center"></div>'
       + '<p class="note">Deixe em branco os tratos que não usar. A soma precisa fechar 100%.</p><button class="btn block" style="margin-top:8px">Salvar plano</button></form>' + (id ? delBtn(id) : ''));
+    pdSoma();
   }
+  /* soma dos tratos ao vivo: verde em 100%, amarelo se falta, vermelho se passou */
+  function pdSoma() {
+    const el = document.getElementById('pd-soma'); if (!el) return;
+    let tot = 0; for (let i = 0; i < 6; i++) { const e = document.getElementById('pd-p' + i); if (e) { const v = num(String(e.value).replace(',', '.')); if (v > 0) tot += v; } }
+    tot = Math.round(tot * 100) / 100;
+    const ok = Math.abs(tot - 100) < 0.01, dif = Math.round((100 - tot) * 100) / 100;
+    el.style.background = ok ? '#DCFCE7' : tot > 100 ? '#FEE2E2' : '#FEF3C7';
+    el.style.color = ok ? '#166534' : tot > 100 ? '#991B1B' : '#92400E';
+    el.textContent = ok ? 'Soma: 100% ✓ fechou' : 'Soma: ' + fmt(tot, 1) + '% · ' + (tot > 100 ? 'passou ' + fmt(-dif, 1) + '%' : 'faltam ' + fmt(dif, 1) + '%');
+  }
+  document.addEventListener('input', e => { if (e.target && /^pd-p\d$/.test(e.target.id)) pdSoma(); });
   FORMS.vtD = () => {
     if (!vet()) return toast('Só o veterinário altera isso');
     const fm = document.querySelector('[data-form=vtD]'), lid = fm.dataset.l, id = fm.dataset.id;
